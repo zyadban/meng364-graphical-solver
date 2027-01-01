@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+*.log
+# private: never goes to the public repository
+docs/SLIDE_NOTES.md
+MENG364_BUILD_BRIEF.md

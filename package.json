@@ -1,0 +1,29 @@
+{
+  "name": "meng364-graphical-solver",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "table": "vitest run tests/golden.test.ts --reporter=dot",
+    "shots": "node tools/shots.mjs"
+  },
+  "dependencies": {
+    "katex": "^0.19.6",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@fontsource/ibm-plex-sans": "^6.0.2",
+    "@fontsource/ibm-plex-sans-arabic": "^6.0.1",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/katex": "^0.16.8",
+    "@types/node": "^26.6.12",
+    "puppeteer-core": "^25.19.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}
