@@ -2,7 +2,7 @@
 
 An interactive tool for Chapters 3 and 4 of MENG 364 Machine Dynamics. It solves the 23 slide problems graphically, one step at a time: velocity and acceleration diagrams, force polygons, and the size and direction of every ω, α, force and torque. Every given number can be changed.
 
-It is one file, `index.html`. It needs no internet, account or installation.
+It is one file, `index.html`. It needs no internet, account or installation. On GitHub, the file is in the `delivery` folder.
 
 ## Open it
 Double-click `index.html`. It opens in the browser. Choose a problem from the list at the top left, then press **Next**.
@@ -14,7 +14,7 @@ Double-click `index.html`. It opens in the browser. Choose a problem from the li
 
 ## Give it to students
 - **Blackboard:** add `index.html` to the course content as a file. Ask students to download it and open it from their own device, because some course sites block printing and copying inside their own window.
-- **Link:** the same page can be hosted online. Public link: *not published yet*.
+- **Link:** the same page is online at https://zyadban.github.io/meng364-graphical-solver/
 
 ## Hand out your own version of a problem
 1. Open the problem and press **Change the numbers**.

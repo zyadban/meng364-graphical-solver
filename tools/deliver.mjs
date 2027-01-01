@@ -2,7 +2,7 @@
 // delivery/index.html is the built tool, delivery/README.pdf is README.md on one A4 page.
 import puppeteer from 'puppeteer-core'; import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 mkdirSync('delivery', { recursive: true }); copyFileSync('dist/index.html', 'delivery/index.html');
-const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), inl = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>');
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), inl = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>').replace(/https:\/\/[^\s<]+/g, '<a href="$&">$&</a>');
 let html = '', list = ''; const end = () => { if (list) html += `</${list}>`; list = ''; };
 for (const l of readFileSync('README.md', 'utf8').split(/\r?\n/)) {
   const h = /^(#+) (.*)/.exec(l), u = /^- (.*)/.exec(l), o = /^\d+\. (.*)/.exec(l), want = u ? 'ul' : o ? 'ol' : ''; if (want !== list) { end(); if (want) html += `<${list = want}>`; }
