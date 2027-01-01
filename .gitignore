@@ -5,3 +5,5 @@ coverage/
 # private: never goes to the public repository
 docs/SLIDE_NOTES.md
 MENG364_BUILD_BRIEF.md
+# sent by message, too big for the repository
+*.mp4
