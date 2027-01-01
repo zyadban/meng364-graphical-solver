@@ -37,7 +37,7 @@ export function BoardView({ board, step, big, mark }: { board: Board; step: numb
     const el = ref.current!; const go = () => { const r = el.getBoundingClientRect(); if (r.width > 20 && r.height > 20) setSz(s => s && Math.abs(s[0] - r.width) < 1 && Math.abs(s[1] - r.height) < 1 ? s : [Math.floor(r.width), Math.floor(r.height)]); };
     go(); const ob = new ResizeObserver(go); ob.observe(el); return () => ob.disconnect();
   }, []);
-  const sc = useMemo(() => sz && buildScene(board, { W: sz[0], H: sz[1], mark, font: sz[0] > 640 ? 19 : sz[0] > 430 ? 17 : 15 }), [board, sz, ui.fonts, mark]);
+  const sc = useMemo(() => sz && buildScene(board, { W: sz[0], H: sz[1], mark, font: sz[0] > 640 ? 19 : sz[0] > 430 ? 17 : sz[0] > 340 ? 15 : 14 }), [board, sz, ui.fonts, mark]);
   return <section class={`board ${board.kind}${big ? ' big' : ''}`}>
     <header><h3><Rich t={board.title} /></h3>
       {board.scale && <span class="scale"><Tex t={scaleText(board.scale.k, board.scale.unit, board.scale.paper)} /></span>}

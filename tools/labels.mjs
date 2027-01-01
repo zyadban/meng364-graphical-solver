@@ -9,6 +9,7 @@ const jobs = sizes.split(',').flatMap(z => ids.map(id => [id, z])), long = ['4.1
 await Promise.all(Array.from({ length: 4 }, async () => {
   const b = await launch(), pg = await b.newPage(), seen = new Set(); let cur = ''; pg.on('pageerror', e => { const m = `${cur} PAGE ERROR ${e.message}`; if (!seen.has(m)) { seen.add(m); console.log(m); } });
   try {
+  await pg.evaluateOnNewDocument(() => { try { localStorage.setItem('meng364.tour', '1'); } catch { /* */ } });
   await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   for (let job; (job = queue.shift());) {
     const [id, z] = job, [w, h] = z.split('x'); cur = id; await pg.setViewport({ width: +w, height: +h }); await pg.goto('about:blank'); await pg.goto(url + '#' + id); await nap(120);

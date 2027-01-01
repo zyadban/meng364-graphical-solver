@@ -12,10 +12,21 @@ export function texHtml(t: string, block = false): string {
   return h;
 }
 export const Tex = ({ t, block }: { t: string; block?: boolean }) => <span dir="ltr" class="tex" dangerouslySetInnerHTML={{ __html: texHtml(t, block) }} />;
+const PUNCT = /^[.,;:)?!\u061F\u060C\u061B]+/;
+/** plain text and $math$; a comma or full stop never starts a new line */
+const pieces = (s: string) => s.split('$').map((x, i, all) => { const p = (q: string) => PUNCT.exec(q)?.[0] ?? ''; if (i % 2) { const c = p(all[i + 1] ?? ''); return c ? <span key={i} class="nb"><Tex t={x} />{c}</span> : <Tex key={i} t={x} />; } return i ? x.slice(p(x).length) : x; });
+/* inside Arabic text a number, its unit and its sense, or "m = 5 kg", is one left-to-right unit */
+const ATOM = String.raw`(?:\$[^$]+\$|\([A-Za-z0-9][A-Za-z0-9 /]*\)|[A-Za-z0-9+\-\u2212]?[A-Za-z0-9\u00B0\u00B2\u00B3\u2070-\u2079\u207B\u00B7/.'\u2212-]*[A-Za-z0-9\u00B0\u00B2\u00B3\u2070-\u2079])`;
+const RUN = new RegExp(`${ATOM}(?:(?: *[=+\u00D7] *| |: )${ATOM})*`, 'g');
+function arabic(s: string) {
+  const out: unknown[] = []; let at = 0;
+  for (const m of s.matchAll(RUN)) { if (!/[$ (]/.test(m[0])) continue; const end = m.index + m[0].length; out.push(s.slice(at, m.index)); const c = PUNCT.exec(s.slice(end))?.[0] ?? ''; const run = <bdi dir="ltr">{pieces(m[0])}</bdi>; out.push(/ /.test(m[0]) ? <>{run}{c}</> : <span class="nb">{run}{c}</span>); at = end + c.length; }
+  out.push(s.slice(at)); return <>{out}</>;
+}
 /** text with $math$ inside, in the current language */
 export function Rich({ t }: { t: Bi }) {
   const { lang } = useUi(), s = t[lang];
-  return useMemo(() => <>{s.split('$').map((x, i, all) => { /* a comma or full stop never starts a new line */ const p = (q: string) => /^[.,;:)?!؟،؛]+/.exec(q)?.[0] ?? ''; if (i % 2) { const c = p(all[i + 1] ?? ''); return c ? <span key={i} class="nb"><Tex t={x} />{c}</span> : <Tex key={i} t={x} />; } return i ? x.slice(p(x).length) : x; })}</>, [s]);
+  return useMemo(() => lang === 'ar' && /[\u0600-\u06FF]/.test(s) ? arabic(s) : <>{pieces(s)}</>, [s, lang]);
 }
 /** small arrow at the true angle */
 export const Dir = ({ a, size = 22 }: { a: number; size?: number }) => <svg class="dir" width={size} height={size} viewBox="-12 -12 24 24" aria-hidden="true"><g transform={`rotate(${-a})`}><path d="M-9.5 0H5" stroke="currentColor" stroke-width="2.6" /><path d="M10.5 0L2.5 4.6L4.4 0L2.5 -4.6Z" fill="currentColor" /></g></svg>;

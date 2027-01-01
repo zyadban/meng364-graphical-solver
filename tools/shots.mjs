@@ -8,7 +8,7 @@ const [out = 'shots', id = '3.10', what = '0', w = '1440', h = '900'] = process.
 const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(existsSync);
 mkdirSync(out, { recursive: true });
 const b = await puppeteer.launch({ executablePath: chrome, headless: true, args: ['--allow-file-access-from-files'] });
-const pg = await b.newPage(); await pg.setViewport({ width: +w, height: +h, deviceScaleFactor: 1 });
+const pg = await b.newPage(); await pg.evaluateOnNewDocument(() => { try { localStorage.setItem('meng364.tour', '1'); } catch { /* */ } }); await pg.setViewport({ width: +w, height: +h, deviceScaleFactor: 1 });
 const net = [], errs = []; pg.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); }); pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => m.type() === 'error' && errs.push(m.text()));
 await pg.setOfflineMode(true); await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
 await pg.goto(pathToFileURL(resolve('dist/index.html')).href + '#' + id); await pg.evaluate(() => document.fonts.ready); const nap = ms => new Promise(r => setTimeout(r, ms)); await nap(250);

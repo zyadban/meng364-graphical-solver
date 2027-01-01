@@ -4,7 +4,7 @@ import type { Solved } from '../core/problem';
 import { arrows, grade, Mark, parseNum, Reply } from '../core/grade';
 import { uTex } from '../core/fmt';
 import { Dir, Rich, Spin, Tex } from './tex';
-import { Boards, StepBody, Track } from './steps';
+import { Boards, StepBody, Track, useTop } from './steps';
 import { useT } from './i18n';
 
 export interface AskState { text: string; reply: Reply; mark?: Mark; tries: number; solved: boolean; shown?: boolean }
@@ -53,7 +53,7 @@ function AskCard({ a, st, set, auto }: { a: Ask; st: AskState; set: (s: AskState
 }
 
 export function TryIt({ sol, toSolution }: { sol: Solved; toSolution: (step: number) => void }) {
-  const t = useT(), steps = sol.s.steps, [i, setI] = useState(0), [ans, setAns] = useState<Record<string, AskState>>({}), [end, setEnd] = useState(false), side = useRef<HTMLDivElement>(null);
+  const t = useT(), steps = sol.s.steps, [i, setI] = useState(0), [ans, setAns] = useState<Record<string, AskState>>({}), [end, setEnd] = useState(false), side = useRef<HTMLDivElement>(null), top = useTop(i + (end ? 1000 : 0));
   const st = steps[i], id = (s: number, a: Ask) => `${s}:${a.id}`, get = (s: number, a: Ask) => ans[id(s, a)] ?? fresh(), closed = (s: AskState) => s.solved || !!s.shown;
   const ready = (s: number) => steps[s].asks.every(a => closed(get(s, a))), open = ready(i), reach = steps.findIndex((_, s) => !ready(s)), max = reach < 0 ? steps.length - 1 : reach;
   const firstOpen = st.asks.findIndex(a => !closed(get(i, a)));
@@ -61,7 +61,7 @@ export function TryIt({ sol, toSolution }: { sol: Solved; toSolution: (step: num
   const all = steps.flatMap(s => s.asks.map(a => get(s.i, a))), first = all.filter(a => a.solved && a.tries === 1).length;
   /* until the step is solved, the drawing shows only what came before */
   const shown = open ? i : Math.max(0, i - 1), boards = (open ? st.boards : st.boards.filter(b => sol.s.boards[b].els.some(e => e.from < i) || b === 'mech'));
-  return <div class="work try">
+  return <div class="work try" ref={top}>
     <div class="side">
       <Track steps={steps} cur={i} go={s => { if (s <= max) { setEnd(false); setI(s); } }} done={s => s < max || (s === max && ready(s))} />
       <div class="card" ref={side}>

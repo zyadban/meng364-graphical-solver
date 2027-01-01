@@ -186,16 +186,17 @@ export class Script {
   private mid(link: number, a: string, b: string): V2 { void link; return lerp(this.pt(a), this.pt(b), 0.5); }
 
   /** first drawing step of a diagram: scale, pole, known vectors */
-  private drawKnown(ph: 'v' | 'a') {
-    if (!this.pend[ph].length) return;
-    const vel = ph === 'v', id = vel ? 'vel' : 'acc', u = vel ? this.cfg.units.v : this.cfg.units.a;
+  private drawKnown(ph: 'v' | 'a', next = 0) {
+    const vel = ph === 'v', id = vel ? 'vel' : 'acc'; if (!this.pend[ph].length && this.boards[id]?.scale) return;
+    const u = vel ? this.cfg.units.v : this.cfg.units.a;
     const b = this.board(id, vel ? bi('Velocity diagram', 'مخطط السرعة') : bi('Acceleration diagram', 'مخطط التسارع'));
     const list = this.pend[ph].filter(x => dist(x.from, x.to) > 0);
-    const first = list[0];
-    b.scale ??= this.pickScale(vel ? this.cfg.scale.v : this.cfg.scale.a, Math.max(...list.map(x => dist(x.from, x.to))), u);
+    const first = list.length ? list[0] : undefined, mag = Math.max(0, ...list.map(x => dist(x.from, x.to))) || next;
+    if (!(mag > 0)) throw new ConfigError('zero', vel ? bi('The input speed is zero, so nothing moves and there is no velocity diagram. Enter a speed that is not zero.', 'سرعة الدخل صفر، إذن لا شيء يتحرك ولا يوجد مخطط سرعة. أدخل سرعة لا تساوي صفرًا.') : bi('Every acceleration is zero here, so there is no acceleration diagram to draw. Change the input motion.', 'كل التسارعات صفر هنا، لذلك لا يوجد مخطط تسارع لرسمه. غيّر حركة الدخل.'));
+    b.scale ??= this.pickScale(vel ? this.cfg.scale.v : this.cfg.scale.a, mag, u);
     const names = list.map(x => `$${this.raw(x.k)}$`).join(', ');
     this.step(vel ? 'vel' : 'acc', ['mech', id], bi('Choose a scale and draw what is known', 'اختر مقياس رسم وارسم المعلوم'),
-      bi(`Mark the pole $${this.poleName}$. Draw ${names} to scale${list.length > 1 ? ', head to tail' : ' from the pole'}.`, `ضع القطب $${this.poleName}$. ارسم ${names} بالمقياس${list.length > 1 ? ' بحيث يبدأ كل متجه من رأس الذي قبله' : ' ابتداءً من القطب'}.`),
+      !first ? bi(`Mark the pole $${this.poleName}$. The given acceleration is zero, so its point sits at the pole too.`, `ضع القطب $${this.poleName}$. التسارع المعطى صفر، لذلك تقع نقطته عند القطب أيضًا.`) : bi(`Mark the pole $${this.poleName}$. Draw ${names} to scale${list.length > 1 ? ', head to tail' : ' from the pole'}.`, `ضع القطب $${this.poleName}$. ارسم ${names} بالمقياس${list.length > 1 ? ' بحيث يبدأ كل متجه من رأس الذي قبله' : ' ابتداءً من القطب'}.`),
       bi('All fixed points have zero ' + (vel ? 'velocity' : 'acceleration') + ', so they all sit at the pole.', `كل النقاط الثابتة ${vel ? 'سرعتها' : 'تسارعها'} صفر، لذلك تقع جميعها عند القطب.`));
     this.eq(this.scaleTex(b.scale), undefined, 'scale');
     this.el(id, { t: 'pt', p: Z, lab: this.poleName, c: 'gnd', pole: true });
@@ -208,11 +209,11 @@ export class Script {
       if (x.res) { this.el(id, { t: 'vec', a: Z, b: x.to, lab: this.raw(x.res), L: this.drawn(b.scale, len(x.to)), c: this.col(x.res), k: x.res, thin: true, dash: true }); this.el(id, { t: 'right', p: x.from, u: neg(x.from), v: sub(x.to, x.from), c: this.col(x.k) }); }
       if (x.tip) this.tipPoint(id, x.tip, x.to, this.col(x.k));
     }
+    this.pend[ph] = []; if (!first) return;
     const m0 = dist(first.from, first.to), sc = b.scale;
     this.ask({ id: id + '-scale', k: first.k, prompt: bi(`With the scale $${this.scaleTex(sc)}$, how long do you draw $${this.raw(first.k)}$?`, `بمقياس الرسم $${this.scaleTex(sc)}$، كم طول $${this.raw(first.k)}$ على الورق؟`), tex: '\\text{length}', val: m0 * sc.k, unit: sc.paper,
       mist: sc.k === 1 ? [] : [{ val: m0 / sc.k, msg: bi('You divided by the scale. Going from the real value to the paper, multiply.', 'قسمت على المقياس. من القيمة الحقيقية إلى الورق نضرب.') }, { val: m0, msg: bi('That is the real value, not the length on paper.', 'هذه القيمة الحقيقية وليست الطول على الورق.') }],
       hint1: bi('The scale says how many ' + sc.paper + ' stand for one unit.', `المقياس يخبرك كم ${sc.paper} تمثل الوحدة الواحدة.`), hint2: `\\text{length} = ${this.raw(first.k)} ${timesK(sc.k)}` });
-    this.pend[ph] = [];
   }
   private tipPoint(id: string, x: string, p: V2, c: Col) { this.el(id, { t: 'pt', p, lab: this.pn(x), c }); }
 
@@ -292,7 +293,7 @@ export class Script {
         }
       }
     }
-    this.drawKnown(ph);
+    this.drawKnown(ph, Math.max(0, ...[...A.pre, ...B.pre].map(x => len(x.v))));
     const brd = this.board(id, vel ? bi('Velocity diagram', 'مخطط السرعة') : bi('Acceleration diagram', 'مخطط التسارع'));
     const sc = brd.scale!;
 

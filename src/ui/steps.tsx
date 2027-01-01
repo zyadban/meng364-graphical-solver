@@ -28,20 +28,29 @@ export function Track({ steps, cur, go, done }: { steps: Step[]; cur: number; go
     <div class="dots">{g.list.map(s => <button key={s.i} class={s.i === cur ? 'cur' : (done ? done(s.i) : s.i < cur) ? 'past' : ''} aria-current={s.i === cur ? 'step' : undefined} aria-label={`${t('step')} ${s.i + 1}: ${s.title.en.replace(/\$/g, '')}`} title={s.title.en.replace(/[$\\]/g, '')} onClick={() => go(s.i)} />)}</div>
     {!many && <span>{t(g.ph as Key)}</span>}</div>)}</div>{many && on && <p>{t(on.ph as Key)}{on.c && <> <Tex t={`(${on.c})`} /></>}</p>}</nav>;
 }
+/** on a phone every new step starts at the drawings, so nobody has to scroll to find it */
+export function useTop(key: unknown) {
+  const ref = useRef<HTMLDivElement>(null), first = useRef(true);
+  useEffect(() => { if (first.current) { first.current = false; return; } if (ref.current && matchMedia('(max-width: 820px)').matches) window.scrollTo({ top: ref.current.getBoundingClientRect().top + window.scrollY - 2 }); }, [key]);
+  return ref;
+}
 /** mechanism and polygon stay side by side */
 export function Boards({ sol, step, show }: { sol: Solved; step: number; show?: string[] }) {
+  const strip = useRef<HTMLDivElement>(null);
   const near = useMemo(() => Object.fromEntries(Object.values(sol.s.boards).map(b => [b.id, closeUp(b)])), [sol]);
   const ids = (show ?? sol.s.steps[step].boards).filter(b => sol.s.boards[b]), list = ids.map(b => sol.s.boards[b]) as Board[];
   const pts = list[0]?.kind === 'mech' ? (list[0].figure ?? []).flatMap(e => e.t === 'link' ? e.pts : 'p' in e ? [e.p] : []) : [], ext = (k: 0 | 1) => Math.max(...pts.map(p => p[k])) - Math.min(...pts.map(p => p[k])), poly = list.length === 2 && !!list[1].scale, wide = !poly && pts.length > 1 && ext(0) > 1.5 * ext(1);
   const zoomed = list.length === 2 ? near[list[1].id] : null, z = zoomed && zoomed.board.els.some(e => e.t === 'vec' && e.from <= step) ? zoomed : null;
-  if (z) return <div class="boards n3 near"><BoardView key={`${sol.pb.id}-${list[0].id}`} board={list[0]} step={step} /><BoardView key={`${sol.pb.id}-${z.board.id}`} board={z.board} step={step} /><BoardView key={`${sol.pb.id}-${list[1].id}`} board={list[1]} step={step} mark={z.of} /></div>;
-  return <div class={`boards n${list.length}${wide ? ' wide' : poly ? ' poly' : ''}`}>{list.map(b => <BoardView key={`${sol.pb.id}-${b.id}`} board={b} step={step} />)}</div>;
+  const key = list.map(b => b.id).join() + step;
+  useEffect(() => { const s = strip.current, last = s?.lastElementChild as HTMLElement | null; if (s && last && s.scrollWidth > s.clientWidth + 4) s.scrollTo({ left: last.offsetLeft - s.offsetLeft }); }, [key]);
+  if (z) return <div ref={strip} class="boards n3 near"><BoardView key={`${sol.pb.id}-${list[0].id}`} board={list[0]} step={step} /><BoardView key={`${sol.pb.id}-${z.board.id}`} board={z.board} step={step} /><BoardView key={`${sol.pb.id}-${list[1].id}`} board={list[1]} step={step} mark={z.of} /></div>;
+  return <div ref={strip} class={`boards n${list.length}${wide ? ' wide' : poly ? ' poly' : ''}`}>{list.map(b => <BoardView key={`${sol.pb.id}-${b.id}`} board={b} step={step} />)}</div>;
 }
 
 export function Solution({ sol, step, go, all, setAll }: { sol: Solved; step: number; go: (i: number) => void; all: boolean; setAll: (v: boolean) => void }) {
-  const t = useT(), steps = sol.s.steps, st = steps[step], last = steps.length - 1, box = useRef<HTMLDivElement>(null);
+  const t = useT(), steps = sol.s.steps, st = steps[step], last = steps.length - 1, box = useRef<HTMLDivElement>(null), top = useTop(all ? -1 : step);
   useEffect(() => { if (all) box.current?.querySelector(`[data-step="${step}"]`)?.scrollIntoView({ block: 'nearest' }); else box.current?.scrollTo({ top: 0 }); }, [step, all]);
-  return <div class="work">
+  return <div class="work" ref={top}>
     <div class="side">
       <Track steps={steps} cur={step} go={go} />
       <div class="card" ref={box} aria-live="polite">

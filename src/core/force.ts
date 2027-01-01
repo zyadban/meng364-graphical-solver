@@ -225,6 +225,7 @@ export class ForceScript extends Script {
     for (const k of ks.slice(1)) this.eq(`${this.t(k)}`, this.res(k));
     /* each force at the pin where it acts, on the body that feels it */
     for (const k of ks) { const m = /^F(\d)(\d)/.exec(k); if (!m || !o.links.includes(+m[2])) continue; const opp = this.f(`F${m[2]}${m[1]}`); let at: V2 | undefined; for (const b of Object.values(this.boards)) if (b.kind === 'fbd') for (const e of b.els) if (e.t === 'mvec' && (e.k === k || e.k === opp)) at = e.p; if (at) this.drawF(+m[2], k, at); }
+    for (const k of ks) for (const l of o.links) { const j = this.cfg.links[l]?.joint; if (j && new RegExp('^F\\d' + j).test(k)) this.drawF(l, k, this.pt(j)); }
     const last = ks[ks.length - 1], v = this.q[last].vec!;
     if (len(v) > 0) this.ask({ id: 'pass' + last, k: last, prompt: bi(`Which way does $${this.raw(last)}$ point?`, `إلى أين تتجه $${this.raw(last)}$؟`), ang: ang(v),
       dirMist: this.dirMist(bi('Action and reaction are swapped. Read the two numbers: first the link that pushes, then the link that is pushed.', 'تبدّل الفعل ورد الفعل. اقرأ الرقمين: الأول الـ link المؤثِّرة والثاني الـ link المتأثرة.'), bi('The force stays on the same line of action.', 'القوة تبقى على خط العمل نفسه.')),

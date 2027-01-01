@@ -1,6 +1,6 @@
 import puppeteer from 'puppeteer-core'; import { resolve } from 'node:path'; import { pathToFileURL } from 'node:url';
 const out=process.argv[2]; const b=await puppeteer.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
-const pg=await b.newPage(); await pg.setViewport({width:1440,height:900}); await pg.setOfflineMode(true); await pg.goto(pathToFileURL(resolve('dist/index.html')).href+'#3.10'); const nap=ms=>new Promise(r=>setTimeout(r,ms)); await nap(300);
+const pg=await b.newPage(); await pg.evaluateOnNewDocument(() => { try { localStorage.setItem('meng364.tour', '1'); } catch { /* */ } }); await pg.setViewport({width:1440,height:900}); await pg.setOfflineMode(true); await pg.goto(pathToFileURL(resolve('dist/index.html')).href+'#3.10'); const nap=ms=>new Promise(r=>setTimeout(r,ms)); await nap(300);
 pg.on('pageerror',e=>console.log('ERR',e.message));
 await pg.evaluate(()=>document.querySelectorAll('[role=tab]')[1].click()); await nap(100);
 let shots=0,prev='';

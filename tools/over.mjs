@@ -2,7 +2,7 @@
 import puppeteer from 'puppeteer-core'; import { resolve } from 'node:path'; import { pathToFileURL } from 'node:url';
 const [out, name, which, ids, lang = 'en', w = '1240', h = '760', cols = '3'] = process.argv.slice(2);
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 20000 }), nap = ms => new Promise(r => setTimeout(r, ms)), shots = [];
-try { const pg = await b.newPage(); await pg.setViewport({ width: +w, height: +h }); await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+try { const pg = await b.newPage(); await pg.evaluateOnNewDocument(() => { try { localStorage.setItem('meng364.tour', '1'); } catch { /* */ } }); await pg.setViewport({ width: +w, height: +h }); await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   for (const id of ids.split(',')) { await pg.goto('about:blank'); await pg.goto(pathToFileURL(resolve('dist/index.html')).href + '#' + id); await nap(150); if (lang === 'ar' && await pg.evaluate(() => document.documentElement.dir !== 'rtl')) await pg.click('.lang');
     await pg.evaluate(w => { const d = document.querySelectorAll('.dots button'), n = d.length; d[w === 'first' ? 0 : w === 'last' ? n - 1 : Math.round((n - 1) * parseFloat(w) / 100)].click(); for (const c of ['.top', '.bar', '.foot']) document.querySelector(c).style.display = 'none'; }, which);
     await pg.addStyleTag({ content: '.work{height:calc(100vh - 120px)!important}.final{display:none}.stage{padding:8px!important}' }); await nap(80); shots.push([id, await pg.screenshot({ encoding: 'base64' })]); }
