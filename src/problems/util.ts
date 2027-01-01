@@ -25,7 +25,7 @@ export const mid = (a: V2, b: V2): V2 => mul(add(a, b), 0.5);
 export function needInside(x: number, max: number, pin: string, link: string, params: string[]) {
   if (!(x > 0 && x < max)) throw new ConfigError('outside',
     bi(`The slider $${pin}$ would leave link $${link}$: it needs to sit ${x <= 0 ? 'on the other side of the pivot' : `at ${+x.toPrecision(4)}, but the link ends at ${+max.toPrecision(4)}`}. Make $${link}$ longer or move the pivot.`,
-      `المنزلق $${pin}$ سيخرج من الوصلة $${link}$. زد طول $${link}$ أو حرّك المفصل الثابت.`), params);
+      `المنزلق $${pin}$ سيخرج من الـ link $${link}$. زد طول $${link}$ أو حرّك المفصل الثابت.`), params);
 }
 export const needMotion = (v: number, k: string, tex: string) => {
   if (!v) throw new ConfigError('zero', bi(`$${tex}$ is zero, so nothing moves and every vector has zero length. Enter a value that is not zero.`, `$${tex}$ تساوي صفرًا، فلا شيء يتحرك وكل المتجهات طولها صفر. أدخل قيمة غير الصفر.`), [k]);

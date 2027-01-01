@@ -1,4 +1,4 @@
-﻿import { V2, add, sub, mul, dot, len, perp, unit } from './vec';
+import { V2, add, sub, mul, dot, len, perp, unit } from './vec';
 
 /** Text in both languages. `$...$` holds inline math, which always stays left-to-right. */
 export interface Bi { en: string; ar: string }
@@ -18,9 +18,9 @@ export function circles(p: V2, rp: number, q: V2, rq: number, side: 1 | -1, what
     const short = d > rp + rq;
     throw new ConfigError('assemble', short
       ? bi(`The links ${pair} and ${pair2} are too short: they cannot meet at point $${what.x}$. Make one of them longer, or bring $${what.a}$ and $${what.b}$ closer.`,
-        `الوصلتان ${pair} و ${pair2} قصيرتان جدًا ولا تلتقيان عند النقطة $${what.x}$. زد طول إحداهما أو قرّب $${what.a}$ من $${what.b}$.`)
+        `الـ links ${pair} و ${pair2} قصيرتان جدًا ولا تلتقيان عند النقطة $${what.x}$. زد طول إحداهما أو قرّب $${what.a}$ من $${what.b}$.`)
       : bi(`One of the links ${pair} and ${pair2} is too long for the other, so they cannot meet at point $${what.x}$. Make their lengths closer to each other.`,
-        `إحدى الوصلتين ${pair} و ${pair2} أطول بكثير من الأخرى فلا تلتقيان عند النقطة $${what.x}$. اجعل الطولين متقاربين.`), what.params);
+        `إحدى الـ links ${pair} و ${pair2} أطول بكثير من الأخرى فلا تلتقيان عند النقطة $${what.x}$. اجعل الطولين متقاربين.`), what.params);
   }
   const h = Math.sqrt(h2), u = unit(sub(q, p));
   return add(add(p, mul(u, a)), mul(perp(u), side * h));
@@ -31,7 +31,7 @@ export function onLine(p: V2, r: number, q: V2, u0: V2, k: 1 | -1, what: { x: st
   const u = unit(u0), e = sub(q, p), b = -dot(e, u), disc = b * b - dot(e, e) + r * r;
   if (disc < 0) throw new ConfigError('assemble',
     bi(`Link $${what.a}${what.x}$ is too short to reach the sliding path of $${what.x}$. Make $${what.a}${what.x}$ longer, or move the path closer.`,
-      `الوصلة $${what.a}${what.x}$ أقصر من أن تصل إلى مسار انزلاق $${what.x}$. زد طولها أو قرّب المسار.`), what.params);
+      `الـ link $${what.a}${what.x}$ أقصر من أن تصل إلى مسار انزلاق $${what.x}$. زد طولها أو قرّب المسار.`), what.params);
   const x = b + k * Math.sqrt(disc);
   return { pt: add(q, mul(u, x)), x };
 }

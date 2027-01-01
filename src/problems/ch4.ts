@@ -19,8 +19,8 @@ const LRp = { pos: bi('left', 'يسار'), neg: bi('right', 'يمين') };
 const crankAng = (d: number) => A('th2', '\\theta_2', d, bi('crank angle from the horizontal', 'زاوية الكرنك من الأفقي'));
 const pinAct = (n: string, k: string): Bi => bi(`Separate the slider. Its forces all pass through $${n}$. Draw the known $${k}$ and the two known directions.`, `افصل المنزلق. كل قواه تمر بالنقطة $${n}$. ارسم القوة المعلومة $${k}$ والاتجاهين المعلومين.`);
 const sliderWhy = bi('The guide is smooth, so it can only push perpendicular to itself.', 'المجرى أملس، لذلك لا يدفع إلا عموديًا عليه.');
-const passNote = (l: number): Bi => bi(`Link ${l} is a two-force member, so it only passes the force on. Change the sign when you change the link you look at.`, `الوصلة ${l} عنصر ذو قوتين، لذلك تنقل القوة فقط. غيّر الإشارة عند الانتقال من وصلة إلى أخرى.`);
-const react = bi('Reverse the force to see what the next link feels.', 'اعكس القوة لتعرف ما تشعر به الوصلة التالية.');
+const passNote = (l: number): Bi => bi(`Link ${l} is a two-force member, so it only passes the force on. Change the sign when you change the link you look at.`, `الـ link ${l} عنصر ذو قوتين، لذلك تنقل القوة فقط. غيّر الإشارة عند الانتقال من link إلى أخرى.`);
+const react = bi('Reverse the force to see what the next link feels.', 'اعكس القوة لتعرف ما تشعر به الـ link التالية.');
 const H0: V2 = [0, 0];
 
 /* ------------------------------------------------ 4.1 ------------------------------------------------ */
@@ -60,7 +60,7 @@ const p41: Problem = {
 /* ------------------------------------------------ 4.2 ------------------------------------------------ */
 const p42: Problem = {
   id: '4.2', ch: 4, slide: 'Ex 2', title: bi('Nutcracker', 'كسّارة الجوز'), topic: stat,
-  text: p => bi(`In the nutcracker shown, a force of ${num(p.P)} lb is applied at the handle. Find the force in each link for static equilibrium. Neglect the weights.`, `في كسّارة الجوز المبينة تؤثر قوة ${num(p.P)} lb على المقبض. أوجد القوة في كل وصلة عند الاتزان. أهمل الأوزان.`),
+  text: p => bi(`In the nutcracker shown, a force of ${num(p.P)} lb is applied at the handle. Find the force in each link for static equilibrium. Neglect the weights.`, `في كسّارة الجوز المبينة تؤثر قوة ${num(p.P)} lb على المقبض. أوجد القوة في كل link عند الاتزان. أهمل الأوزان.`),
   find: 'F_{32},\\; F_{12},\\; F_{14},\\; F_{nut}',
   params: [load('P', 'P', 5, 'lb', bi('force on the handle, down', 'القوة على المقبض للأسفل')), L('a', 'a', 5, 'in', bi('from $P$ to $A$, horizontal', 'من $P$ إلى $A$ أفقيًا')), L('b', 'b', 3, 'in', bi('from $A$ to $B$, horizontal', 'من $A$ إلى $B$ أفقيًا')), L('c', 'c', 1.5, 'in', bi('from $C$ to $A$, horizontal', 'من $C$ إلى $A$ أفقيًا')), L('h1', 'h_1', 1.5, 'in', bi('height of $A$ above $B$', 'ارتفاع $A$ فوق $B$')), L('h2', 'h_2', 1, 'in', bi('depth of $C$ below $B$', 'عمق $C$ تحت $B$'))],
   units: un('in', 'in', 1, 'lb', 'lb·in', 1), scale: { F: { k: 10, paper: 'mm', L0: 60 } },
@@ -90,7 +90,7 @@ const p42: Problem = {
 /* ------------------------------------------------ 4.3 ------------------------------------------------ */
 const O24 = { O2: 'O_2', O4: 'O_4' };
 const p43: Problem = {
-  id: '4.3', ch: 4, slide: 'Ex 3', title: bi('Four-bar with a load on the rocker', 'آلية رباعية وحمل على الوصلة 4'), topic: stat,
+  id: '4.3', ch: 4, slide: 'Ex 3', title: bi('Four-bar with a load on the rocker', 'آلية رباعية وحمل على الـ link 4'), topic: stat,
   text: p => bi(`A torque on the crank holds the load $P$ = ${num(p.P)} lb, which acts at $Q$ at ${num(p.thP)}°. Find the torque $T_2$ and all joint forces for static equilibrium. Neglect friction and weights.`, `عزم على الكرنك يوازن الحمل $P$ = ${num(p.P)} lb المؤثر عند $Q$ بزاوية ${num(p.thP)}°. أوجد العزم $T_2$ وكل قوى المفاصل عند الاتزان. أهمل الاحتكاك والأوزان.`),
   find: 'F_{34},\\; F_{14},\\; d,\\; T_2',
   params: [L('OA', 'AO_2', 6, 'in', bi('length $AO_2$', 'الطول $AO_2$')), L('AB', 'AB', 18, 'in', len2('A', 'B')), L('BO', 'BO_4', 12, 'in', bi('length $BO_4$', 'الطول $BO_4$')), L('QO', 'QO_4', 5, 'in', bi('from $O_4$ to $Q$', 'من $O_4$ إلى $Q$')), L('OO', 'O_4O_2', 8, 'in', bi('distance between the fixed pivots', 'المسافة بين المفصلين الثابتين')), crankAng(135), load('P', 'P', 120, 'lb', bi('load at $Q$', 'الحمل عند $Q$')), A('thP', '\\theta_P', 220, bi('angle of the load', 'زاوية الحمل'), { group: 'load' })],
@@ -118,9 +118,9 @@ const p43: Problem = {
 /* ------------------------------------------------ 4.4 ------------------------------------------------ */
 const p44: Problem = {
   id: '4.4', ch: 4, slide: 'Ex 4', title: bi('Crank, slotted lever and ram', 'كرنك ورافعة ومنزلق خارجي'), topic: stat,
-  text: p => bi(`The torque $T_2$ = ${abs(p.T)} lbf·in (${dirWord(p.T).en}) acts on link $AB$. Find the force $F$ on slider $E$ that keeps the mechanism in equilibrium.`, `العزم $T_2$ = ${abs(p.T)} lbf·in (${dirWord(p.T).ar}) يؤثر على الوصلة $AB$. أوجد القوة $F$ على المنزلق $E$ التي تحفظ الاتزان.`),
+  text: p => bi(`The torque $T_2$ = ${abs(p.T)} lbf·in (${dirWord(p.T).en}) acts on link $AB$. Find the force $F$ on slider $E$ that keeps the mechanism in equilibrium.`, `العزم $T_2$ = ${abs(p.T)} lbf·in (${dirWord(p.T).ar}) يؤثر على الـ link $AB$. أوجد القوة $F$ على المنزلق $E$ التي تحفظ الاتزان.`),
   find: 'F_{32},\\; F_{53},\\; F_{13},\\; F_{16},\\; F',
-  params: [L('DC', 'DC', 3.5, 'in', len2('D', 'C')), L('AB', 'AB', 4.8, 'in', len2('A', 'B')), L('ED', 'ED', 5.5, 'in', len2('E', 'D')), L('GD', 'GD', 2.2, 'in', bi('length $GD$ (drawing only)', 'الطول $GD$ (للرسم فقط)')), L('EG', 'EG', 5.5, 'in', bi('length $EG$ (drawing only)', 'الطول $EG$ (للرسم فقط)')), L('xA', 'x_A', 3, 'in', bi('horizontal distance from $C$ to $A$', 'المسافة الأفقية من $C$ إلى $A$')), L('yA', 'y_A', 1.5, 'in', bi('distance of $A$ below $C$', 'بُعد $A$ تحت $C$')), A('th', '\\theta', 68, bi('angle of $CD$ from the horizontal', 'زاوية $CD$ من الأفقي'), { min: 1, max: 179 }), load('T', 'T_2', -500, 'lbf·in', bi('torque on link 2', 'العزم على الوصلة 2'), { sign: CCW })],
+  params: [L('DC', 'DC', 3.5, 'in', len2('D', 'C')), L('AB', 'AB', 4.8, 'in', len2('A', 'B')), L('ED', 'ED', 5.5, 'in', len2('E', 'D')), L('GD', 'GD', 2.2, 'in', bi('length $GD$ (drawing only)', 'الطول $GD$ (للرسم فقط)')), L('EG', 'EG', 5.5, 'in', bi('length $EG$ (drawing only)', 'الطول $EG$ (للرسم فقط)')), L('xA', 'x_A', 3, 'in', bi('horizontal distance from $C$ to $A$', 'المسافة الأفقية من $C$ إلى $A$')), L('yA', 'y_A', 1.5, 'in', bi('distance of $A$ below $C$', 'بُعد $A$ تحت $C$')), A('th', '\\theta', 68, bi('angle of $CD$ from the horizontal', 'زاوية $CD$ من الأفقي'), { min: 1, max: 179 }), load('T', 'T_2', -500, 'lbf·in', bi('torque on link 2', 'العزم على الـ link 2'), { sign: CCW })],
   units: un('in', 'in', 1, 'lbf', 'lbf·in', 1), scale: { F: { k: 1, paper: 'mm', L0: 117 } },
   links: { 2: { name: 'AB' }, 3: { name: 'CD', c: 'c4' }, 5: { name: 'DE', c: 'c3' }, 6: { name: 'E' } }, fixed: ['C', 'A'],
   geo: p => {
@@ -153,7 +153,7 @@ const p44: Problem = {
 /* ------------------------------------------------ 4.5 ------------------------------------------------ */
 const p45: Problem = {
   id: '4.5', ch: 4, slide: 'Ex 5', title: bi('Four-bar with two loads', 'آلية رباعية بحملين'), topic: stat,
-  text: p => bi(`Forces $P_C$ = ${num(p.PC)} kN at ${num(p.thC)}° and $P_B$ = ${num(p.PB)} kN at ${num(p.thB)}° act on the coupler at $C$ and $B$. Find the torque that must be applied to link 2 to keep static equilibrium.`, `القوتان $P_C$ = ${num(p.PC)} kN بزاوية ${num(p.thC)}° و $P_B$ = ${num(p.PB)} kN بزاوية ${num(p.thB)}° تؤثران عند $C$ و $B$. أوجد العزم المطلوب على الوصلة 2 لحفظ الاتزان.`),
+  text: p => bi(`Forces $P_C$ = ${num(p.PC)} kN at ${num(p.thC)}° and $P_B$ = ${num(p.PB)} kN at ${num(p.thB)}° act on the coupler at $C$ and $B$. Find the torque that must be applied to link 2 to keep static equilibrium.`, `القوتان $P_C$ = ${num(p.PC)} kN بزاوية ${num(p.thC)}° و $P_B$ = ${num(p.PB)} kN بزاوية ${num(p.thB)}° تؤثران عند $C$ و $B$. أوجد العزم المطلوب على الـ link 2 لحفظ الاتزان.`),
   find: 'F_3,\\; F_4,\\; F_5,\\; F_6,\\; d,\\; T_2',
   params: [L('OA', 'R_{AO_2}', 75, 'mm', bi('length $AO_2$', 'الطول $AO_2$')), L('OO', 'R_{O_4O_2}', 400, 'mm', bi('distance between the fixed pivots', 'المسافة بين المفصلين الثابتين')), L('CA', 'R_{CA}', 300, 'mm', len2('C', 'A')), L('CO', 'R_{CO_4}', 200, 'mm', bi('length $CO_4$', 'الطول $CO_4$')), L('BC', 'R_{BC}', 150, 'mm', len2('B', 'C')), L('BA', 'R_{BA}', 200, 'mm', len2('B', 'A')), crankAng(-30),
     load('PC', 'P_C', 1.8, 'kN', bi('load at $C$', 'الحمل عند $C$')), A('thC', '\\theta_C', 0, bi('angle of $P_C$', 'زاوية $P_C$'), { group: 'load' }), load('PB', 'P_B', 0.5, 'kN', bi('load at $B$', 'الحمل عند $B$')), A('thB', '\\theta_B', 135, bi('angle of $P_B$', 'زاوية $P_B$'), { group: 'load' })],
@@ -178,7 +178,7 @@ const p45: Problem = {
     s.concurrent({ link: 11, at: 'B', known: [{ k: PB }], f1: { k: F(5, 'B'), d: s.along('B', 'C') }, f2: { k: F(6, 'B'), d: s.along('A', 'B') }, title: bi('Free body of joint $B$', 'الجسم الحر للمفصل $B$'), act: bi('Treat the plate $ABC$ as three bars 3, 5 and 6. Start at $B$: one known load and two known directions.', 'اعتبر الصفيحة $ABC$ ثلاثة قضبان 3 و 5 و 6. ابدأ من $B$: حمل معلوم واتجاهان معلومان.'), why });
     flip(5, 'B', 'C'); flip(6, 'B', 'A');
     s.pass({ keys: ['F5B', 'F5C'], note: bi('Bar 5 pushes $B$ and $C$ with equal and opposite forces.', 'القضيب 5 يؤثر على $B$ و $C$ بقوتين متساويتين ومتعاكستين.'), links: [12] });
-    s.concurrent({ link: 12, at: 'C', known: [{ k: PC }, { k: 'F5C' }], f1: { k: F(4, 'C'), d: s.along('O4', 'C') }, f2: { k: F(3, 'C'), d: s.along('A', 'C') }, title: bi('Free body of joint $C$', 'الجسم الحر للمفصل $C$'), act: bi('At $C$ two forces are known now. Bars 3 and 4 give the two directions.', 'عند $C$ أصبحت قوتان معلومتين. القضيبان 3 و 4 يعطيان الاتجاهين.'), why: bi('Link 4 has forces only at $C$ and $O_4$, so it is a two-force member as well.', 'الوصلة 4 عليها قوى عند $C$ و $O_4$ فقط، فهي أيضًا عنصر ذو قوتين.') });
+    s.concurrent({ link: 12, at: 'C', known: [{ k: PC }, { k: 'F5C' }], f1: { k: F(4, 'C'), d: s.along('O4', 'C') }, f2: { k: F(3, 'C'), d: s.along('A', 'C') }, title: bi('Free body of joint $C$', 'الجسم الحر للمفصل $C$'), act: bi('At $C$ two forces are known now. Bars 3 and 4 give the two directions.', 'عند $C$ أصبحت قوتان معلومتين. القضيبان 3 و 4 يعطيان الاتجاهين.'), why: bi('Link 4 has forces only at $C$ and $O_4$, so it is a two-force member as well.', 'الـ link 4 عليها قوى عند $C$ و $O_4$ فقط، فهي أيضًا عنصر ذو قوتين.') });
     flip(3, 'C', 'A');
     s.sum({ link: 2, at: 'A', parts: ['F3A', 'F6A'], f: [3, 2] });
     s.torque({ link: 2, f: 'F32', at: 'A', o: 'O2', T: 'T2', tex: 'T_2', ground: 'F12' });
@@ -193,9 +193,9 @@ const p45: Problem = {
 /* ------------------------------------------------ 4.6 ------------------------------------------------ */
 const p46: Problem = {
   id: '4.6', ch: 4, slide: 'Ex 6', title: bi('Six-link mechanism driven by a torque', 'آلية سداسية يقودها عزم'), topic: stat,
-  text: p => bi(`The torque on link 2 is ${abs(p.T)} N·m (${dirWord(p.T).en}). The mechanism is in static equilibrium. Find the forces $P$ and $F_{16}$ on slider 6.`, `العزم على الوصلة 2 يساوي ${abs(p.T)} N·m (${dirWord(p.T).ar}) والآلية في اتزان. أوجد القوتين $P$ و $F_{16}$ على المنزلق 6.`),
+  text: p => bi(`The torque on link 2 is ${abs(p.T)} N·m (${dirWord(p.T).en}). The mechanism is in static equilibrium. Find the forces $P$ and $F_{16}$ on slider 6.`, `العزم على الـ link 2 يساوي ${abs(p.T)} N·m (${dirWord(p.T).ar}) والآلية في اتزان. أوجد القوتين $P$ و $F_{16}$ على المنزلق 6.`),
   find: 'F_{32},\\; F_{43},\\; F_{53},\\; F_{16},\\; P',
-  params: [L('AB', 'AB', 50, 'mm', len2('A', 'B')), L('BC', 'BC', 50, 'mm', len2('B', 'C')), L('CD', 'CD', 40, 'mm', len2('C', 'D')), L('BD', 'BD', 80, 'mm', len2('B', 'D')), L('DE', 'DE', 50, 'mm', len2('D', 'E')), L('CG', 'CG', 90, 'mm', len2('C', 'G')), L('AE', 'AE', 150, 'mm', bi('distance between the fixed pivots', 'المسافة بين المفصلين الثابتين')), crankAng(45), load('T', 'T_2', -60, 'N·m', bi('torque on link 2', 'العزم على الوصلة 2'), { sign: CCW })],
+  params: [L('AB', 'AB', 50, 'mm', len2('A', 'B')), L('BC', 'BC', 50, 'mm', len2('B', 'C')), L('CD', 'CD', 40, 'mm', len2('C', 'D')), L('BD', 'BD', 80, 'mm', len2('B', 'D')), L('DE', 'DE', 50, 'mm', len2('D', 'E')), L('CG', 'CG', 90, 'mm', len2('C', 'G')), L('AE', 'AE', 150, 'mm', bi('distance between the fixed pivots', 'المسافة بين المفصلين الثابتين')), crankAng(45), load('T', 'T_2', -60, 'N·m', bi('torque on link 2', 'العزم على الـ link 2'), { sign: CCW })],
   units: un('mm', 'mm', 1, 'N', 'N·m', 1e-3), scale: { F: { k: 0.05, paper: 'mm', L0: 100 } },
   links: { 2: { name: 'AB' }, 3: { name: 'BCD' }, 4: { name: 'DE', c: 'c5' }, 5: { name: 'CG', c: 'c4' }, 6: { name: 'G' } }, fixed: ['A', 'E'],
   geo: p => {
@@ -228,13 +228,13 @@ const p46: Problem = {
 
 /* ------------------------------------------------ 4.7 ------------------------------------------------ */
 const aDir = (k: string, tex: string, d: number) => A(k, tex, d, bi('angle of the acceleration', 'زاوية التسارع'), { group: 'motion' });
-const al = (n: number, d: number) => S('al' + n, `\\alpha_${n}`, d, 'rad/s²', bi(`angular acceleration of link ${n}`, `التسارع الزاوي للوصلة ${n}`), CCW, { max: 1e5 });
+const al = (n: number, d: number) => S('al' + n, `\\alpha_${n}`, d, 'rad/s²', bi(`angular acceleration of link ${n}`, `التسارع الزاوي للـ link ${n}`), CCW, { max: 1e5 });
 const p47: Problem = {
-  id: '4.7', ch: 4, slide: 'Ex 7', title: bi('Inertia of the crank, torque on link 4', 'قصور الكرنك والعزم على الوصلة 4'), topic: dyn,
-  text: p => bi(`For link 2: $m_2$ = ${num(p.m)} kg, $I_{G2}$ = ${num(p.I * 1e4)}·10⁻⁴ kg·m², $a_{G2}$ = ${num(p.a)} m/s² at ${num(p.tha)}°, $\\alpha_2$ = ${abs(p.al2)} rad/s² (${dirWord(p.al2).en}). A torque $T_4$ on link 4 balances the inertia of link 2. Find $T_4$.`, `للوصلة 2: $m_2$ = ${num(p.m)} kg و $I_{G2}$ = ${num(p.I * 1e4)}·10⁻⁴ kg·m² و $a_{G2}$ = ${num(p.a)} m/s² بزاوية ${num(p.tha)}° و $\\alpha_2$ = ${abs(p.al2)} rad/s² (${dirWord(p.al2).ar}). عزم $T_4$ على الوصلة 4 يوازن قصور الوصلة 2. أوجد $T_4$.`),
+  id: '4.7', ch: 4, slide: 'Ex 7', title: bi('Inertia of the crank, torque on link 4', 'قصور الكرنك والعزم على الـ link 4'), topic: dyn,
+  text: p => bi(`For link 2: $m_2$ = ${num(p.m)} kg, $I_{G2}$ = ${num(p.I * 1e4)}·10⁻⁴ kg·m², $a_{G2}$ = ${num(p.a)} m/s² at ${num(p.tha)}°, $\\alpha_2$ = ${abs(p.al2)} rad/s² (${dirWord(p.al2).en}). A torque $T_4$ on link 4 balances the inertia of link 2. Find $T_4$.`, `للـ link 2: $m_2$ = ${num(p.m)} kg و $I_{G2}$ = ${num(p.I * 1e4)}·10⁻⁴ kg·m² و $a_{G2}$ = ${num(p.a)} m/s² بزاوية ${num(p.tha)}° و $\\alpha_2$ = ${abs(p.al2)} rad/s² (${dirWord(p.al2).ar}). عزم $T_4$ على الـ link 4 يوازن قصور الـ link 2. أوجد $T_4$.`),
   find: 'h,\\; F_{32},\\; F_{34},\\; F_{13},\\; d,\\; T_4',
   params: [L('OA', 'OA', 5, 'cm', len2('O', 'A')), L('AB', 'AB', 7, 'cm', len2('A', 'B')), L('DC', 'DC', 3.5, 'cm', len2('D', 'C')), L('yD', 'y_D', 3, 'cm', bi('height of $D$ above $B$', 'ارتفاع $D$ فوق $B$')), L('OG', 'OG_2', 3, 'cm', bi('from $O$ to $G_2$', 'من $O$ إلى $G_2$')), crankAng(150),
-    mass('m', 'm_2', 0.6, 'kg', bi('mass of link 2', 'كتلة الوصلة 2')), mass('I', 'I_{G2}', 1.5e-4, 'kg·m²', bi('mass moment of inertia', 'عزم القصور الذاتي'), { min: 0 }), S('a', 'a_{G2}', 4, 'm/s²', bi('acceleration of $G_2$', 'تسارع $G_2$'), undefined, { min: 0.01 }), aDir('tha', '\\theta_a', 250), al(2, -100)],
+    mass('m', 'm_2', 0.6, 'kg', bi('mass of link 2', 'كتلة الـ link 2')), mass('I', 'I_{G2}', 1.5e-4, 'kg·m²', bi('mass moment of inertia', 'عزم القصور الذاتي'), { min: 0 }), S('a', 'a_{G2}', 4, 'm/s²', bi('acceleration of $G_2$', 'تسارع $G_2$'), undefined, { min: 0.01 }), aDir('tha', '\\theta_a', 250), al(2, -100)],
   units: un('cm', 'cm', 1, 'N', 'N·cm', 1, 0.01), scale: { F: { k: 10, paper: 'mm', L0: 60 } },
   links: { 2: { name: 'OA' }, 3: { name: 'AB' }, 4: { name: 'DC' } }, fixed: ['O', 'D'], names: { G2: 'G_2' },
   geo: p => {
@@ -268,11 +268,11 @@ const p47: Problem = {
 
 /* ------------------------------------------------ 4.8 ------------------------------------------------ */
 const p48: Problem = {
-  id: '4.8', ch: 4, slide: 'Ex 8, 10', title: bi('Inertia of link 6, torque on the crank', 'قصور الوصلة 6 والعزم على الكرنك'), topic: dyn,
-  text: p => bi(`For link 6: $m_6$ = ${num(p.m)} kg, $I_{G6}$ = ${num(p.I * 1e3)}·10⁻³ kg·m², $a_{G6}$ = ${num(p.a)} m/s² at ${num(p.tha)}°, $\\alpha_6$ = ${abs(p.al6)} rad/s² (${dirWord(p.al6).en}). Find the torque $T_2$ on link 2 that balances the dynamics of link 6.`, `للوصلة 6: $m_6$ = ${num(p.m)} kg و $I_{G6}$ = ${num(p.I * 1e3)}·10⁻³ kg·m² و $a_{G6}$ = ${num(p.a)} m/s² بزاوية ${num(p.tha)}° و $\\alpha_6$ = ${abs(p.al6)} rad/s² (${dirWord(p.al6).ar}). أوجد العزم $T_2$ على الوصلة 2 الذي يوازن ديناميكا الوصلة 6.`),
+  id: '4.8', ch: 4, slide: 'Ex 8, 10', title: bi('Inertia of link 6, torque on the crank', 'قصور الـ link 6 والعزم على الكرنك'), topic: dyn,
+  text: p => bi(`For link 6: $m_6$ = ${num(p.m)} kg, $I_{G6}$ = ${num(p.I * 1e3)}·10⁻³ kg·m², $a_{G6}$ = ${num(p.a)} m/s² at ${num(p.tha)}°, $\\alpha_6$ = ${abs(p.al6)} rad/s² (${dirWord(p.al6).en}). Find the torque $T_2$ on link 2 that balances the dynamics of link 6.`, `للـ link 6: $m_6$ = ${num(p.m)} kg و $I_{G6}$ = ${num(p.I * 1e3)}·10⁻³ kg·m² و $a_{G6}$ = ${num(p.a)} m/s² بزاوية ${num(p.tha)}° و $\\alpha_6$ = ${abs(p.al6)} rad/s² (${dirWord(p.al6).ar}). أوجد العزم $T_2$ على الـ link 2 الذي يوازن ديناميكا الـ link 6.`),
   find: 'h,\\; F_{36},\\; F_{16},\\; F_{23},\\; F_{14},\\; d,\\; T_2',
   params: [L('AB', 'AB', 150, 'mm', len2('A', 'B')), L('BD', 'BD', 350, 'mm', len2('B', 'D')), L('EC', 'EC', 260, 'mm', len2('E', 'C')), { k: 'ref', tex: '\\text{E from}', unit: '', def: 0, min: 0, max: 1, desc: bi('where $x_E$ is measured from', 'من أين تُقاس $x_E$'), group: 'len', choice: [{ v: 0, label: bi('from A', 'من A') }, { v: 1, label: bi('from D', 'من D') }] }, L('xE', 'x_E', 450, 'mm', bi('horizontal distance to $E$', 'المسافة الأفقية إلى $E$'), { min: 1, max: 2000 }), L('yD', 'y_D', 80, 'mm', bi('slider path below $A$', 'مسار المنزلق تحت $A$')), L('yE', 'y_E', 50, 'mm', bi('height of $E$ above the slider path', 'ارتفاع $E$ فوق مسار المنزلق')), crankAng(50),
-    mass('m', 'm_6', 5, 'kg', bi('mass of link 6', 'كتلة الوصلة 6')), mass('I', 'I_{G6}', 4e-3, 'kg·m²', bi('mass moment of inertia', 'عزم القصور الذاتي'), { min: 0 }), S('a', 'a_{G6}', 8, 'm/s²', bi('acceleration of $G_6$', 'تسارع $G_6$'), undefined, { min: 0.01 }), aDir('tha', '\\theta_a', 253), al(6, 570)],
+    mass('m', 'm_6', 5, 'kg', bi('mass of link 6', 'كتلة الـ link 6')), mass('I', 'I_{G6}', 4e-3, 'kg·m²', bi('mass moment of inertia', 'عزم القصور الذاتي'), { min: 0 }), S('a', 'a_{G6}', 8, 'm/s²', bi('acceleration of $G_6$', 'تسارع $G_6$'), undefined, { min: 0.01 }), aDir('tha', '\\theta_a', 253), al(6, 570)],
   presets: [{ id: 'e60', label: bi('E is 60 mm right of D', 'E على بُعد 60 mm يمين D'), p: { ref: 1, xE: 60 } }],
   units: un('mm', 'mm', 1, 'N', 'N·m', 1e-3, 1e-3), scale: { F: { k: 3, paper: 'mm', L0: 120 } },
   links: { 2: { name: 'AB' }, 3: { name: 'BD' }, 6: { name: 'EC', c: 'c4' } }, fixed: ['A', 'E'], names: { G6: 'G_6' },
@@ -309,9 +309,9 @@ const p48: Problem = {
 const wp = (d: number) => S('w2', '\\omega_2', d, 'rad/s', bi('crank angular velocity', 'السرعة الزاوية للكرنك'), CCW);
 const p49: Problem = {
   id: '4.9', ch: 4, slide: 'Ex 9', title: bi('Four-bar with a heavy coupler', 'آلية رباعية وذراع ثقيلة'), topic: dyn,
-  text: p => bi(`The crank rotates at a constant ${abs(p.w2)} rad/s (${dirWord(p.w2).en}). Only link 3 has mass: $m_3$ = ${num(p.m)} kg, $I_{G3}$ = ${num(p.I)} kg·m². Find the torque $T_2$ for dynamic equilibrium.`, `يدور الكرنك بسرعة ثابتة ${abs(p.w2)} rad/s (${dirWord(p.w2).ar}). الوصلة 3 فقط لها كتلة: $m_3$ = ${num(p.m)} kg و $I_{G3}$ = ${num(p.I)} kg·m². أوجد العزم $T_2$ للاتزان الديناميكي.`),
+  text: p => bi(`The crank rotates at a constant ${abs(p.w2)} rad/s (${dirWord(p.w2).en}). Only link 3 has mass: $m_3$ = ${num(p.m)} kg, $I_{G3}$ = ${num(p.I)} kg·m². Find the torque $T_2$ for dynamic equilibrium.`, `يدور الكرنك بسرعة ثابتة ${abs(p.w2)} rad/s (${dirWord(p.w2).ar}). الـ link 3 فقط لها كتلة: $m_3$ = ${num(p.m)} kg و $I_{G3}$ = ${num(p.I)} kg·m². أوجد العزم $T_2$ للاتزان الديناميكي.`),
   find: 'a_{G_3},\\; \\alpha_3,\\; h,\\; F_{43},\\; F_{23},\\; T_2',
-  params: [L('AB', 'AB', 100, 'mm', len2('A', 'B')), L('BC', 'BC', 270, 'mm', len2('B', 'C')), L('CD', 'CD', 200, 'mm', len2('C', 'D')), L('CG', 'CG_3', 120, 'mm', bi('length $CG_3$', 'الطول $CG_3$')), L('BG', 'BG_3', 180, 'mm', bi('length $BG_3$', 'الطول $BG_3$')), L('AD', 'AD', 340, 'mm', bi('distance between the fixed pivots', 'المسافة بين المفصلين الثابتين')), crankAng(122), wp(-180), mass('m', 'm_3', 5, 'kg', bi('mass of link 3', 'كتلة الوصلة 3')), mass('I', 'I_{G3}', 0.34, 'kg·m²', bi('mass moment of inertia', 'عزم القصور الذاتي'), { min: 0 })],
+  params: [L('AB', 'AB', 100, 'mm', len2('A', 'B')), L('BC', 'BC', 270, 'mm', len2('B', 'C')), L('CD', 'CD', 200, 'mm', len2('C', 'D')), L('CG', 'CG_3', 120, 'mm', bi('length $CG_3$', 'الطول $CG_3$')), L('BG', 'BG_3', 180, 'mm', bi('length $BG_3$', 'الطول $BG_3$')), L('AD', 'AD', 340, 'mm', bi('distance between the fixed pivots', 'المسافة بين المفصلين الثابتين')), crankAng(122), wp(-180), mass('m', 'm_3', 5, 'kg', bi('mass of link 3', 'كتلة الـ link 3')), mass('I', 'I_{G3}', 0.34, 'kg·m²', bi('mass moment of inertia', 'عزم القصور الذاتي'), { min: 0 })],
   units: un('mm', 'm', 1e-3, 'N', 'N·m', 1, 1), scale: { v: { k: 10, paper: 'mm', L0: 180 }, a: { k: 0.05, paper: 'mm', L0: 160 }, F: { k: 0.01, paper: 'mm', L0: 150 } },
   links: { 2: { name: 'AB' }, 3: { name: 'BC' }, 4: { name: 'DC' } }, fixed: ['A', 'D'], names: { G3: 'G_3' },
   geo: p => {
@@ -347,10 +347,10 @@ const p49: Problem = {
 
 /* ------------------------------------------------ 4.11 ------------------------------------------------ */
 const p411: Problem = {
-  id: '4.11', ch: 4, slide: 'Ex 11', title: bi('Slider-crank, all links with mass', 'كرنك ومنزلق وكل الوصلات لها كتلة'), topic: sup,
-  text: p => bi(`All links have mass: $m_2$ = ${num(p.m2)} kg, $m_3$ = ${num(p.m3)} kg, $m_4$ = ${num(p.m4)} kg, $I_{G2}$ = ${num(p.I2)} and $I_{G3}$ = ${num(p.I3)} kg·m². $G_2$ and $G_3$ are at the mid points. $\\omega_2$ = ${abs(p.w2)} rad/s (${dirWord(p.w2).en}), $\\alpha_2$ = ${abs(p.al2)} rad/s² (${dirWord(p.al2).en}) and $P$ = ${abs(p.P)} N. Find $T_2$ for dynamic equilibrium.`, `كل الوصلات لها كتلة: $m_2$ = ${num(p.m2)} kg و $m_3$ = ${num(p.m3)} kg و $m_4$ = ${num(p.m4)} kg و $I_{G2}$ = ${num(p.I2)} و $I_{G3}$ = ${num(p.I3)} kg·m². $G_2$ و $G_3$ في المنتصف. $\\omega_2$ = ${abs(p.w2)} rad/s (${dirWord(p.w2).ar}) و $\\alpha_2$ = ${abs(p.al2)} rad/s² (${dirWord(p.al2).ar}) و $P$ = ${abs(p.P)} N. أوجد $T_2$ للاتزان الديناميكي.`),
+  id: '4.11', ch: 4, slide: 'Ex 11', title: bi('Slider-crank, all links with mass', 'كرنك ومنزلق وكل الـ links لها كتلة'), topic: sup,
+  text: p => bi(`All links have mass: $m_2$ = ${num(p.m2)} kg, $m_3$ = ${num(p.m3)} kg, $m_4$ = ${num(p.m4)} kg, $I_{G2}$ = ${num(p.I2)} and $I_{G3}$ = ${num(p.I3)} kg·m². $G_2$ and $G_3$ are at the mid points. $\\omega_2$ = ${abs(p.w2)} rad/s (${dirWord(p.w2).en}), $\\alpha_2$ = ${abs(p.al2)} rad/s² (${dirWord(p.al2).en}) and $P$ = ${abs(p.P)} N. Find $T_2$ for dynamic equilibrium.`, `كل الـ links لها كتلة: $m_2$ = ${num(p.m2)} kg و $m_3$ = ${num(p.m3)} kg و $m_4$ = ${num(p.m4)} kg و $I_{G2}$ = ${num(p.I2)} و $I_{G3}$ = ${num(p.I3)} kg·m². $G_2$ و $G_3$ في المنتصف. $\\omega_2$ = ${abs(p.w2)} rad/s (${dirWord(p.w2).ar}) و $\\alpha_2$ = ${abs(p.al2)} rad/s² (${dirWord(p.al2).ar}) و $P$ = ${abs(p.P)} N. أوجد $T_2$ للاتزان الديناميكي.`),
   find: 'a_{G_2},\\; a_{G_3},\\; a_{G_4},\\; \\alpha_3,\\; T_2',
-  params: [L('AB', 'AB', 0.3, 'm', len2('A', 'B')), L('BC', 'BC', 0.6, 'm', len2('B', 'C')), crankAng(45), wp(-50), al(2, 10), mass('m2', 'm_2', 6, 'kg', bi('mass of link 2', 'كتلة الوصلة 2')), mass('m3', 'm_3', 10, 'kg', bi('mass of link 3', 'كتلة الوصلة 3')), mass('m4', 'm_4', 30, 'kg', bi('mass of slider 4', 'كتلة المنزلق 4')), mass('I2', 'I_{G2}', 0.045, 'kg·m²', bi('inertia of link 2', 'عزم قصور الوصلة 2'), { min: 0 }), mass('I3', 'I_{G3}', 0.3, 'kg·m²', bi('inertia of link 3', 'عزم قصور الوصلة 3'), { min: 0 }), load('P', 'P', 5000, 'N', bi('force on the slider', 'القوة على المنزلق'), { sign: LRp })],
+  params: [L('AB', 'AB', 0.3, 'm', len2('A', 'B')), L('BC', 'BC', 0.6, 'm', len2('B', 'C')), crankAng(45), wp(-50), al(2, 10), mass('m2', 'm_2', 6, 'kg', bi('mass of link 2', 'كتلة الـ link 2')), mass('m3', 'm_3', 10, 'kg', bi('mass of link 3', 'كتلة الـ link 3')), mass('m4', 'm_4', 30, 'kg', bi('mass of slider 4', 'كتلة المنزلق 4')), mass('I2', 'I_{G2}', 0.045, 'kg·m²', bi('inertia of link 2', 'عزم قصور الـ link 2'), { min: 0 }), mass('I3', 'I_{G3}', 0.3, 'kg·m²', bi('inertia of link 3', 'عزم قصور الـ link 3'), { min: 0 }), load('P', 'P', 5000, 'N', bi('force on the slider', 'القوة على المنزلق'), { sign: LRp })],
   units: un('m', 'm', 1, 'N', 'N·m', 1, 1), scale: { v: { k: 10, paper: 'mm', L0: 150 }, a: { k: 0.2, paper: 'mm', L0: 150 }, F: { k: 0.01, paper: 'mm', L0: 90 } },
   links: { 2: { name: 'AB' }, 3: { name: 'BC' }, 4: { name: 'C' } }, fixed: ['A'], names: { G2: 'G_2', G3: 'G_3' },
   geo: p => {
@@ -399,11 +399,11 @@ const p411: Problem = {
 
 /* ------------------------------------------------ 4.12 ------------------------------------------------ */
 const p412: Problem = {
-  id: '4.12', ch: 4, slide: 'Ex 12', title: bi('Four-bar, load and two heavy links', 'آلية رباعية وحمل ووصلتان ثقيلتان'), topic: sup,
-  text: p => bi(`The crank rotates at a constant ${abs(p.w2)} rad/s (${dirWord(p.w2).en}). $m_3$ = ${num(p.m3)} kg, $m_4$ = ${num(p.m4)} kg, $I_{G3}$ = ${num(p.I3)} and $I_{G4}$ = ${num(p.I4)} kg·m². $G_2$ is at $A$. A load of ${num(p.P)} N acts down at $D$ on link 4. Find the torque $T_2$.`, `يدور الكرنك بسرعة ثابتة ${abs(p.w2)} rad/s (${dirWord(p.w2).ar}). $m_3$ = ${num(p.m3)} kg و $m_4$ = ${num(p.m4)} kg و $I_{G3}$ = ${num(p.I3)} و $I_{G4}$ = ${num(p.I4)} kg·m². $G_2$ عند $A$. حمل ${num(p.P)} N يؤثر للأسفل عند $D$ على الوصلة 4. أوجد العزم $T_2$.`),
+  id: '4.12', ch: 4, slide: 'Ex 12', title: bi('Four-bar, load and two heavy links', 'آلية رباعية وحمل و links ثقيلة'), topic: sup,
+  text: p => bi(`The crank rotates at a constant ${abs(p.w2)} rad/s (${dirWord(p.w2).en}). $m_3$ = ${num(p.m3)} kg, $m_4$ = ${num(p.m4)} kg, $I_{G3}$ = ${num(p.I3)} and $I_{G4}$ = ${num(p.I4)} kg·m². $G_2$ is at $A$. A load of ${num(p.P)} N acts down at $D$ on link 4. Find the torque $T_2$.`, `يدور الكرنك بسرعة ثابتة ${abs(p.w2)} rad/s (${dirWord(p.w2).ar}). $m_3$ = ${num(p.m3)} kg و $m_4$ = ${num(p.m4)} kg و $I_{G3}$ = ${num(p.I3)} و $I_{G4}$ = ${num(p.I4)} kg·m². $G_2$ عند $A$. حمل ${num(p.P)} N يؤثر للأسفل عند $D$ على الـ link 4. أوجد العزم $T_2$.`),
   find: 'a_{G_3},\\; a_{G_4},\\; \\alpha_3,\\; \\alpha_4,\\; T_2',
   params: [L('AB', 'AB', 60, 'mm', len2('A', 'B')), L('BC', 'BC', 220, 'mm', len2('B', 'C')), L('EC', 'EC', 150, 'mm', len2('E', 'C')), L('CD', 'CD', 120, 'mm', len2('C', 'D')), L('ED', 'ED', 120, 'mm', len2('E', 'D')), L('AE', 'AE', 100, 'mm', bi('distance between the fixed pivots', 'المسافة بين المفصلين الثابتين')), L('BG', 'BG_3', 90, 'mm', bi('length $BG_3$', 'الطول $BG_3$')), A('g3', '\\beta_3', 30, bi('angle from $BC$ to $BG_3$, CCW', 'الزاوية من $BC$ إلى $BG_3$ عكس عقارب الساعة'), { min: -180, max: 180 }), L('EG', 'EG_4', 90, 'mm', bi('length $EG_4$', 'الطول $EG_4$')), A('g4', '\\beta_4', 36, bi('angle from $EC$ to $EG_4$, CW', 'الزاوية من $EC$ إلى $EG_4$ مع عقارب الساعة'), { min: -180, max: 180 }), crankAng(115), wp(48),
-    mass('m3', 'm_3', 1.5, 'kg', bi('mass of link 3', 'كتلة الوصلة 3')), mass('m4', 'm_4', 5, 'kg', bi('mass of link 4', 'كتلة الوصلة 4')), mass('I3', 'I_{G3}', 0.012, 'kg·m²', bi('inertia of link 3', 'عزم قصور الوصلة 3'), { min: 0 }), mass('I4', 'I_{G4}', 0.054, 'kg·m²', bi('inertia of link 4', 'عزم قصور الوصلة 4'), { min: 0 }), load('P', 'P', 800, 'N', bi('load at $D$, down', 'الحمل عند $D$ للأسفل'))],
+    mass('m3', 'm_3', 1.5, 'kg', bi('mass of link 3', 'كتلة الـ link 3')), mass('m4', 'm_4', 5, 'kg', bi('mass of link 4', 'كتلة الـ link 4')), mass('I3', 'I_{G3}', 0.012, 'kg·m²', bi('inertia of link 3', 'عزم قصور الـ link 3'), { min: 0 }), mass('I4', 'I_{G4}', 0.054, 'kg·m²', bi('inertia of link 4', 'عزم قصور الـ link 4'), { min: 0 }), load('P', 'P', 800, 'N', bi('load at $D$, down', 'الحمل عند $D$ للأسفل'))],
   units: un('mm', 'm', 1e-3, 'N', 'N·m', 1, 1), scale: { v: { k: 50, paper: 'mm', L0: 144 }, a: { k: 1, paper: 'mm', L0: 138 }, F: { k: 0.1, paper: 'mm', L0: 80 } },
   links: { 2: { name: 'AB' }, 3: { name: 'BC' }, 4: { name: 'EC' } }, fixed: ['A', 'E'], names: { G3: 'G_3', G4: 'G_4' },
   geo: p => {
@@ -438,7 +438,7 @@ const p412: Problem = {
     s.through(4, 3, 1); s.pass({ keys: ['F23', 'F32'], note: react, links: [2] }); T('T_2^{m_3}');
     s.useCase('m4', 'm_4', 'm_4'); on4(s.inertia({ link: 4, G: 'G4', m: p.m4, aG: s.q.aG4.vec!, I: p.I4, al: s.q.al4.val })); T('T_2^{m_4}');
     s.useCase('', '', '');
-    s.nothing(bi('Link 2 adds nothing', 'الوصلة 2 لا تضيف شيئًا'), bi('Check the inertia of link 2 before you skip it.', 'تحقق من قصور الوصلة 2 قبل تجاوزه.'), bi('$G_2$ sits on the fixed pivot $A$, so it does not accelerate. The speed is constant, so $\\alpha_2 = 0$.', '$G_2$ تقع على المفصل الثابت $A$ فلا تتسارع، والسرعة ثابتة فإن $\\alpha_2 = 0$.'), ['F_{i2} = -m_2\\,a_{G2} = 0', 'M_{i2} = -I_{G2}\\,\\alpha_2 = 0']);
+    s.nothing(bi('Link 2 adds nothing', 'الـ link 2 لا تضيف شيئًا'), bi('Check the inertia of link 2 before you skip it.', 'تحقق من قصور الـ link 2 قبل تجاوزه.'), bi('$G_2$ sits on the fixed pivot $A$, so it does not accelerate. The speed is constant, so $\\alpha_2 = 0$.', '$G_2$ تقع على المفصل الثابت $A$ فلا تتسارع، والسرعة ثابتة فإن $\\alpha_2 = 0$.'), ['F_{i2} = -m_2\\,a_{G2} = 0', 'M_{i2} = -I_{G2}\\,\\alpha_2 = 0']);
     s.total({ T: 'T2', tex: 'T_2', parts: [{ k: 'T2_P', name: 'P' }, { k: 'T2_m3', name: 'm_3' }, { k: 'T2_m4', name: 'm_4' }] });
   },
   check: (g, p) => {

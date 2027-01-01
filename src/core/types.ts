@@ -24,7 +24,7 @@ export type ElIn = Omit2<El>;
 
 export type Phase = 'data' | 'vel' | 'cor' | 'acc' | 'static' | 'inertia' | 'force' | 'result';
 export interface Scale { k: number; paper: string; unit: string }
-export interface Board { id: string; kind: 'mech' | 'vel' | 'acc' | 'cor' | 'fbd' | 'force'; title: Bi; els: El[]; scale?: Scale; link?: number; figure?: Figure }
+export interface Board { id: string; kind: 'mech' | 'vel' | 'acc' | 'cor' | 'fbd' | 'force'; title: Bi; els: El[]; scale?: Scale; link?: number; figure?: Figure; cols?: Record<number, Col> }
 
 export interface Res { tex: string; val: number; unit: string; ang?: number; spin?: number; k?: string }
 export interface Eq { tex: string; res?: Res; kind?: 'scale' | 'find' }

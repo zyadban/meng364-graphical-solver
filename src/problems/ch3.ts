@@ -21,9 +21,9 @@ const n2p = (d: number) => S('n2', 'n_2', d, 'rpm', bi('crank speed', 'سرعة 
 /* ------------------------------------------------ 3.1 and 3.10: four-bar ------------------------------------------------ */
 function fourBar(o: { id: string; slide: string; BC: number; al: number; full: boolean }): Problem {
   return {
-    id: o.id, ch: 3, slide: o.slide, title: bi('Four-bar linkage', 'آلية رباعية الوصلات'), topic: o.full ? velAcc : velOnly,
+    id: o.id, ch: 3, slide: o.slide, title: bi('Four-bar linkage', 'آلية رباعية الـ links'), topic: o.full ? velAcc : velOnly,
     text: p => bi(`The crank $OA$ rotates at ${abs(p.w2)} rad/s (${dirWord(p.w2).en})${o.full || p.al2 ? (p.al2 ? ` with an angular acceleration of ${abs(p.al2)} rad/s² (${dirWord(p.al2).en})` : ' at constant speed') : ''}. At the instant shown, find the velocity ${o.full ? 'and acceleration ' : ''}of point $B$ and the angular velocity ${o.full ? 'and angular acceleration ' : ''}of links $AB$ and $BC$.`,
-      `يدور الكرنك $OA$ بسرعة ${abs(p.w2)} rad/s (${dirWord(p.w2).ar})${o.full || p.al2 ? (p.al2 ? ` وتسارع زاوي ${abs(p.al2)} rad/s² (${dirWord(p.al2).ar})` : ' بسرعة ثابتة') : ''}. في اللحظة المبينة أوجد سرعة ${o.full ? 'وتسارع ' : ''}النقطة $B$ والسرعة الزاوية ${o.full ? 'والتسارع الزاوي ' : ''}للوصلتين $AB$ و $BC$.`),
+      `يدور الكرنك $OA$ بسرعة ${abs(p.w2)} rad/s (${dirWord(p.w2).ar})${o.full || p.al2 ? (p.al2 ? ` وتسارع زاوي ${abs(p.al2)} rad/s² (${dirWord(p.al2).ar})` : ' بسرعة ثابتة') : ''}. في اللحظة المبينة أوجد سرعة ${o.full ? 'وتسارع ' : ''}النقطة $B$ والسرعة الزاوية ${o.full ? 'والتسارع الزاوي ' : ''}للـ links $AB$ و $BC$.`),
     find: o.full ? 'v_B,\\; a_B,\\; \\omega_{AB},\\; \\omega_{BC},\\; \\alpha_{AB},\\; \\alpha_{BC}' : 'v_B,\\; \\omega_{AB},\\; \\omega_{BC}',
     params: [L('OA', 'OA', 300, 'mm', len2('O', 'A')), L('AB', 'AB', 360, 'mm', len2('A', 'B')), L('BC', 'BC', o.BC, 'mm', len2('B', 'C')), L('OC', 'OC', 600, 'mm', bi('distance between the fixed pivots', 'المسافة بين المفصلين الثابتين')), th2(60), w2p(-10), a2p(o.al)],
     units: mm_m, scale: { v: { k: 100, paper: 'mm', L0: 300 }, a: { k: 10, paper: 'mm', L0: 300 } },
@@ -68,7 +68,7 @@ export function crankSlider(g: Geo, o: string, a: string, b: string, w: number, 
 const p32: Problem = {
   id: '3.2', ch: 3, slide: 'Ex 2, 12', title: bi('Slider-crank with a point on the rod', 'كرنك ومنزلق مع نقطة على الذراع'), topic: velAcc,
   text: p => bi(`The crank $OA$ rotates at a constant ${abs(p.n2)} rpm (${dirWord(p.n2).en}). $D$ is a point on $AB$. Find the velocity and acceleration of $B$ and $D$, and the angular velocity and acceleration of $AB$.`,
-    `يدور الكرنك $OA$ بسرعة ثابتة ${abs(p.n2)} rpm (${dirWord(p.n2).ar}). النقطة $D$ تقع على $AB$. أوجد سرعة وتسارع $B$ و $D$ والسرعة والتسارع الزاويين للوصلة $AB$.`),
+    `يدور الكرنك $OA$ بسرعة ثابتة ${abs(p.n2)} rpm (${dirWord(p.n2).ar}). النقطة $D$ تقع على $AB$. أوجد سرعة وتسارع $B$ و $D$ والسرعة والتسارع الزاويين للـ link $AB$.`),
   find: 'v_B,\\; v_D,\\; \\omega_{AB},\\; a_B,\\; a_D,\\; \\alpha_{AB}',
   params: [L('OA', 'OA', 150, 'mm', len2('O', 'A')), L('AB', 'AB', 600, 'mm', len2('A', 'B')), L('AD', 'AD', 300, 'mm', bi('distance from $A$ to $D$', 'المسافة من $A$ إلى $D$')), th2(135), n2p(-300)],
   units: mm_m, scale: { v: { k: 100, paper: 'mm', L0: 470 }, a: { k: 3, paper: 'mm', L0: 444 } },
@@ -103,7 +103,7 @@ const p32: Problem = {
 const p33: Problem = {
   id: '3.3', ch: 3, slide: 'Ex 3, 13', title: bi('Four-bar with a coupler plate', 'آلية رباعية مع صفيحة مثلثة'), topic: bi('Velocity and acceleration image', 'صورة السرعة والتسارع'),
   text: p => bi(`The crank $OA$ rotates at a constant ${abs(p.n2)} rpm (${dirWord(p.n2).en}). Link 3 is the plate $ABC$. Find the velocity and acceleration of $B$ and $C$, and the angular velocity and acceleration of the plate and of link $BD$.`,
-    `يدور الكرنك $OA$ بسرعة ثابتة ${abs(p.n2)} rpm (${dirWord(p.n2).ar}). الوصلة 3 هي الصفيحة $ABC$. أوجد سرعة وتسارع $B$ و $C$ والسرعة والتسارع الزاويين للصفيحة وللوصلة $BD$.`),
+    `يدور الكرنك $OA$ بسرعة ثابتة ${abs(p.n2)} rpm (${dirWord(p.n2).ar}). الـ link 3 هي الصفيحة $ABC$. أوجد سرعة وتسارع $B$ و $C$ والسرعة والتسارع الزاويين للصفيحة وللـ link $BD$.`),
   find: 'v_B,\\; v_C,\\; \\omega_{AB},\\; \\omega_{BD},\\; a_B,\\; a_C,\\; \\alpha_{AB},\\; \\alpha_{BD}',
   params: [L('OA', 'OA', 3, 'in', len2('O', 'A')), L('AB', 'AB', 6, 'in', len2('A', 'B')), L('BD', 'BD', 6, 'in', len2('B', 'D')), L('AC', 'AC', 4, 'in', len2('A', 'C')), L('BC', 'BC', 6, 'in', len2('B', 'C')), L('OD', 'OD', 8, 'in', bi('distance between the fixed pivots', 'المسافة بين المفصلين الثابتين')), th2(60), n2p(-30)],
   units: same('in'), scale: { v: { k: 1, paper: 'in', L0: 9.4 }, a: { k: 0.5, paper: 'in', L0: 15 } },
@@ -141,7 +141,7 @@ const p33: Problem = {
 const p34: Problem = {
   id: '3.4', ch: 3, slide: 'Ex 4', title: bi('Toggle mechanism', 'آلية المفصل (toggle)'), topic: velOnly,
   text: p => bi(`The slider $D$ moves on a horizontal path. The crank $OA$ rotates at ${abs(p.n2)} rpm (${dirWord(p.n2).en}) and ${p.al2 * p.n2 >= 0 ? 'speeds up' : 'slows down'} at ${abs(p.al2)} rad/s². Find the velocity of slider $D$ and the angular velocity of $BD$.`,
-    `المنزلق $D$ يتحرك على مسار أفقي. يدور الكرنك $OA$ بسرعة ${abs(p.n2)} rpm (${dirWord(p.n2).ar}) و${p.al2 * p.n2 >= 0 ? 'يتسارع' : 'يتباطأ'} بمعدل ${abs(p.al2)} rad/s². أوجد سرعة المنزلق $D$ والسرعة الزاوية للوصلة $BD$.`),
+    `المنزلق $D$ يتحرك على مسار أفقي. يدور الكرنك $OA$ بسرعة ${abs(p.n2)} rpm (${dirWord(p.n2).ar}) و${p.al2 * p.n2 >= 0 ? 'يتسارع' : 'يتباطأ'} بمعدل ${abs(p.al2)} rad/s². أوجد سرعة المنزلق $D$ والسرعة الزاوية للـ link $BD$.`),
   find: 'v_D,\\; \\omega_3,\\; \\omega_4,\\; \\omega_5',
   params: [L('OA', 'OA', 180, 'mm', len2('O', 'A')), L('AB', 'AB', 360, 'mm', len2('A', 'B')), L('CB', 'CB', 240, 'mm', len2('C', 'B')), L('BD', 'BD', 540, 'mm', len2('B', 'D')), L('Ox', 'x_O', 105, 'mm', bi('horizontal distance from $C$ to $O$', 'المسافة الأفقية من $C$ إلى $O$'), { min: -1000, max: 1000 }), L('Oy', 'y_O', 360, 'mm', bi('vertical distance from $C$ to $O$', 'المسافة الرأسية من $C$ إلى $O$'), { min: -2000, max: 2000 }), th2(45), n2p(180), a2p(50)],
   units: same('mm'), scale: { v: { k: 0.1, paper: 'mm', L0: 339 }, a: { k: 0.005, paper: 'mm', L0: 320 } },
@@ -178,9 +178,9 @@ const p34: Problem = {
 
 /* ------------------------------------------------ 3.5: six-link ------------------------------------------------ */
 const p35: Problem = {
-  id: '3.5', ch: 3, slide: 'Ex 5', title: bi('Six-link mechanism', 'آلية سداسية الوصلات'), topic: bi('Velocity image', 'صورة السرعة'),
+  id: '3.5', ch: 3, slide: 'Ex 5', title: bi('Six-link mechanism', 'آلية سداسية الـ links'), topic: bi('Velocity image', 'صورة السرعة'),
   text: p => bi(`The crank $OA$ rotates uniformly at ${abs(p.n2)} rpm (${dirWord(p.n2).en}). At the instant shown, find the velocities of $A$, $B$, $C$ and $E$, and the angular velocities of $AB$, $CD$ and $BE$.`,
-    `يدور الكرنك $OA$ بانتظام بسرعة ${abs(p.n2)} rpm (${dirWord(p.n2).ar}). في اللحظة المبينة أوجد سرعات $A$ و $B$ و $C$ و $E$ والسرعات الزاوية للوصلات $AB$ و $CD$ و $BE$.`),
+    `يدور الكرنك $OA$ بانتظام بسرعة ${abs(p.n2)} rpm (${dirWord(p.n2).ar}). في اللحظة المبينة أوجد سرعات $A$ و $B$ و $C$ و $E$ والسرعات الزاوية للـ links $AB$ و $CD$ و $BE$.`),
   find: 'v_A,\\; v_B,\\; v_C,\\; v_E,\\; \\omega_{AB},\\; \\omega_{CD},\\; \\omega_{BE}',
   params: [L('OA', 'OA', 150, 'mm', len2('O', 'A')), L('AC', 'AC', 450, 'mm', len2('A', 'C')), L('AB', 'AB', 550, 'mm', len2('A', 'B')), L('DC', 'DC', 500, 'mm', len2('D', 'C')), L('BE', 'BE', 350, 'mm', len2('B', 'E')), L('Dx', 'x_D', 500, 'mm', bi('horizontal distance from $D$ to $O$', 'المسافة الأفقية من $D$ إلى $O$')), L('Dy', 'y_D', 200, 'mm', bi('height of $D$ above $O$', 'ارتفاع $D$ فوق $O$'), { min: -500 }), L('Ey', 'y_E', 550, 'mm', bi('height of the slider path above $O$', 'ارتفاع مسار المنزلق فوق $O$')), th2(210), n2p(150)],
   units: mm_m, scale: { v: { k: 200, paper: 'mm', L0: 471 }, a: { k: 10, paper: 'mm', L0: 370 } },
@@ -220,7 +220,7 @@ const p35: Problem = {
 /* ------------------------------------------------ 3.6: offset slider-crank ------------------------------------------------ */
 const p36: Problem = {
   id: '3.6', ch: 3, slide: 'Ex 6', title: bi('Offset slider-crank', 'كرنك ومنزلق بإزاحة'), topic: velOnly,
-  text: p => bi(`Link 2 rotates at ${abs(p.w2)} rad/s (${dirWord(p.w2).en}). Find the angular velocity of link 3 and the velocity of the slider $C$.`, `تدور الوصلة 2 بسرعة ${abs(p.w2)} rad/s (${dirWord(p.w2).ar}). أوجد السرعة الزاوية للوصلة 3 وسرعة المنزلق $C$.`),
+  text: p => bi(`Link 2 rotates at ${abs(p.w2)} rad/s (${dirWord(p.w2).en}). Find the angular velocity of link 3 and the velocity of the slider $C$.`, `تدور الـ link 2 بسرعة ${abs(p.w2)} rad/s (${dirWord(p.w2).ar}). أوجد السرعة الزاوية للـ link 3 وسرعة المنزلق $C$.`),
   find: 'v_C,\\; \\omega_3',
   params: [L('OA', 'r_2', 4, 'in', len2('O', 'A')), L('AC', 'r_3', 10, 'in', len2('A', 'C')), L('e', 'e', 3, 'in', bi('distance of the slider path below $O$', 'بُعد مسار المنزلق تحت $O$'), { min: -20, max: 20 }), th2(60), w2p(2)],
   units: same('in'), scale: { v: { k: 1, paper: 'in', L0: 8 }, a: { k: 0.5, paper: 'in', L0: 8 } },
@@ -249,9 +249,9 @@ const p36: Problem = {
 
 /* ------------------------------------------------ 3.7: slot in a translating link ------------------------------------------------ */
 const p37: Problem = {
-  id: '3.7', ch: 3, slide: 'Ex 7', title: bi('Slider in a translating link', 'منزلق في وصلة انتقالية'), topic: corT,
+  id: '3.7', ch: 3, slide: 'Ex 7', title: bi('Slider in a translating link', 'منزلق في link انتقالية'), topic: corT,
   text: p => bi(`The crank $OA$ rotates uniformly at ${abs(p.w2)} rad/s (${dirWord(p.w2).en}). Its slider moves in the vertical arm of link 4, and link 4 moves horizontally. Find the velocity of link 4 and the relative velocity between $A_2$ and $A_4$.`,
-    `يدور الكرنك $OA$ بانتظام بسرعة ${abs(p.w2)} rad/s (${dirWord(p.w2).ar}). يتحرك منزلقه في الذراع الرأسية للوصلة 4، والوصلة 4 تتحرك أفقيًا. أوجد سرعة الوصلة 4 والسرعة النسبية بين $A_2$ و $A_4$.`),
+    `يدور الكرنك $OA$ بانتظام بسرعة ${abs(p.w2)} rad/s (${dirWord(p.w2).ar}). يتحرك منزلقه في الذراع الرأسية للـ link 4، والـ link 4 تتحرك أفقيًا. أوجد سرعة الـ link 4 والسرعة النسبية بين $A_2$ و $A_4$.`),
   find: 'v_{A_4},\\; v_{A_2/A_4},\\; a^c',
   params: [L('OA', 'OA', 150, 'mm', len2('O', 'A')), L('H', 'H', 160, 'mm', bi('height of $O$ above the guide (drawing only)', 'ارتفاع $O$ فوق المجرى (للرسم فقط)')), th2(145), w2p(4)],
   units: same('mm'), scale: { v: { k: 1, paper: 'mm', L0: 600 }, a: { k: 0.2, paper: 'mm', L0: 480 } },
@@ -287,7 +287,7 @@ function inverted(o: V2, a: V2, q: V2, w: number, al: number) {
 const p38: Problem = {
   id: '3.8', ch: 3, slide: 'Ex 8, 14', title: bi('Crank and slotted lever', 'كرنك ورافعة ذات مجرى'), topic: corT,
   text: p => bi(`The crank $OB$ (link 2) rotates at ${abs(p.w2)} rad/s (${dirWord(p.w2).en}) with $\\alpha_2$ = ${abs(p.al2)} rad/s² (${dirWord(p.al2).en}). The slider (link 4) slides on link $AD$ (link 3). $B$ is on link 2, and $C$ is the coinciding point on link 3. Find the velocity and acceleration of $D$, and the angular velocity and acceleration of link 3.`,
-    `يدور الكرنك $OB$ (الوصلة 2) بسرعة ${abs(p.w2)} rad/s (${dirWord(p.w2).ar}) وتسارع زاوي ${abs(p.al2)} rad/s² (${dirWord(p.al2).ar}). المنزلق (الوصلة 4) ينزلق على $AD$ (الوصلة 3). $B$ على الوصلة 2 و $C$ النقطة المنطبقة عليها على الوصلة 3. أوجد سرعة وتسارع $D$ والسرعة والتسارع الزاويين للوصلة 3.`),
+    `يدور الكرنك $OB$ (الـ link 2) بسرعة ${abs(p.w2)} rad/s (${dirWord(p.w2).ar}) وتسارع زاوي ${abs(p.al2)} rad/s² (${dirWord(p.al2).ar}). المنزلق (الـ link 4) ينزلق على $AD$ (الـ link 3). $B$ على الـ link 2 و $C$ النقطة المنطبقة عليها على الـ link 3. أوجد سرعة وتسارع $D$ والسرعة والتسارع الزاويين للـ link 3.`),
   find: 'v_D,\\; \\omega_3,\\; a_D,\\; \\alpha_3',
   params: [L('OB', 'OB', 30, 'cm', len2('O', 'B')), L('AD', 'AD', 60, 'cm', len2('A', 'D')), L('Ax', 'x_A', 30, 'cm', bi('horizontal distance from $O$ to $A$', 'المسافة الأفقية من $O$ إلى $A$'), { min: -200, max: 200 }), L('Ay', 'y_A', 50, 'cm', bi('distance of $A$ below $O$', 'بُعد $A$ تحت $O$')), A('th', '\\theta', 51, bi('crank angle from the downward vertical', 'زاوية الكرنك من الرأسي للأسفل')), w2p(-5), a2p(10)],
   presets: [{ id: 'rev', label: bi('Reversed motion (slide case)', 'الحركة المعكوسة (حالة السلايد)'), p: { w2: 5, al2: -10 } }],
@@ -326,7 +326,7 @@ const p38: Problem = {
 const p39: Problem = {
   id: '3.9', ch: 3, slide: 'Ex 9', title: bi('Quick-return mechanism', 'آلية الرجوع السريع'), topic: corT,
   text: p => bi(`The crank $OA$ rotates uniformly at ${abs(p.w2)} rad/s (${dirWord(p.w2).en}). $A_2$ is on link 2 and $A_3$ on link 3. Find the velocity of the slider $D$, the angular velocities of links 3 and 5, the relative velocity between $A_2$ and $A_3$, and the Coriolis acceleration.`,
-    `يدور الكرنك $OA$ بانتظام بسرعة ${abs(p.w2)} rad/s (${dirWord(p.w2).ar}). $A_2$ على الوصلة 2 و $A_3$ على الوصلة 3. أوجد سرعة المنزلق $D$ والسرعتين الزاويتين للوصلتين 3 و 5 والسرعة النسبية بين $A_2$ و $A_3$ وتسارع Coriolis.`),
+    `يدور الكرنك $OA$ بانتظام بسرعة ${abs(p.w2)} rad/s (${dirWord(p.w2).ar}). $A_2$ على الـ link 2 و $A_3$ على الـ link 3. أوجد سرعة المنزلق $D$ والسرعتين الزاويتين للـ links 3 و 5 والسرعة النسبية بين $A_2$ و $A_3$ وتسارع Coriolis.`),
   find: 'v_D,\\; \\omega_3,\\; \\omega_5,\\; v_{A_2/A_3},\\; a^c',
   params: [L('OA', 'OA', 4, 'cm', len2('O', 'A')), L('OB', 'OB', 6, 'cm', bi('distance of $B$ below $O$', 'بُعد $B$ تحت $O$')), L('BC', 'BC', 12, 'cm', len2('B', 'C')), L('CD', 'CD', 7, 'cm', len2('C', 'D')), L('yD', 'y_D', 6, 'cm', bi('height of the slider path above $O$', 'ارتفاع مسار المنزلق فوق $O$')), th2(30), w2p(3)],
   units: same('cm'), scale: { v: { k: 1, paper: 'cm', L0: 12 }, a: { k: 0.5, paper: 'cm', L0: 18 } },
@@ -369,7 +369,7 @@ const p39: Problem = {
 const p315: Problem = {
   id: '3.15', ch: 3, slide: 'Ex 15', title: bi('Slider-driven linkage with a sliding pin', 'آلية يقودها منزلق مع مسمار منزلق'), topic: corT,
   text: p => bi(`Slider $C$ moves to the ${p.vC > 0 ? 'right' : 'left'} at ${abs(p.vC)} cm/s and its acceleration is ${abs(p.aC)} cm/s² to the ${p.aC > 0 ? 'right' : 'left'}${p.aC * p.vC < 0 ? ' (it slows down)' : ''}. $B$ is on link $BD$, and $B'$ is the coinciding point on link $AC$. Find the velocity and acceleration of $A$ and $B$, and the angular velocity and acceleration of $OA$, $AC$ and $BD$.`,
-    `المنزلق $C$ يتحرك إلى ال${p.vC > 0 ? 'يمين' : 'يسار'} بسرعة ${abs(p.vC)} cm/s وتسارعه ${abs(p.aC)} cm/s² إلى ال${p.aC > 0 ? 'يمين' : 'يسار'}${p.aC * p.vC < 0 ? ' (أي يتباطأ)' : ''}. $B$ على الوصلة $BD$ و $B'$ النقطة المنطبقة عليها على $AC$. أوجد سرعة وتسارع $A$ و $B$ والسرعات والتسارعات الزاوية للوصلات $OA$ و $AC$ و $BD$.`),
+    `المنزلق $C$ يتحرك إلى ال${p.vC > 0 ? 'يمين' : 'يسار'} بسرعة ${abs(p.vC)} cm/s وتسارعه ${abs(p.aC)} cm/s² إلى ال${p.aC > 0 ? 'يمين' : 'يسار'}${p.aC * p.vC < 0 ? ' (أي يتباطأ)' : ''}. $B$ على الـ link $BD$ و $B'$ النقطة المنطبقة عليها على $AC$. أوجد سرعة وتسارع $A$ و $B$ والسرعات والتسارعات الزاوية للـ links $OA$ و $AC$ و $BD$.`),
   find: 'v_A,\\; v_B,\\; \\omega_{OA},\\; \\omega_{AC},\\; \\omega_{BD},\\; a_A,\\; a_B,\\; \\alpha_{OA},\\; \\alpha_{AC},\\; \\alpha_{BD}',
   params: [L('OA', 'OA', 60, 'cm', len2('O', 'A')), L('AC', 'AC', 140, 'cm', len2('A', 'C')), L('AB', 'AB', 60, 'cm', len2('A', 'B')), L('BD', 'BD', 140, 'cm', len2('B', 'D')), L('e', 'e', 35, 'cm', bi('distance of the slider path below $O$', 'بُعد مسار المنزلق تحت $O$')), L('H', 'H', 120, 'cm', bi('height of $D$ above the slider path', 'ارتفاع $D$ فوق مسار المنزلق')), th2(50),
     S('vC', 'v_C', 30, 'cm/s', bi('velocity of slider $C$', 'سرعة المنزلق $C$'), LR), S('aC', 'a_C', -2, 'cm/s²', bi('acceleration of slider $C$', 'تسارع المنزلق $C$'), LR)],
@@ -410,9 +410,9 @@ const p315: Problem = {
 
 /* ------------------------------------------------ 3.16 ------------------------------------------------ */
 const p316: Problem = {
-  id: '3.16', ch: 3, slide: 'Ex 16', title: bi('Plate sliding on a rotating link', 'صفيحة تنزلق على وصلة دوّارة'), topic: corT,
+  id: '3.16', ch: 3, slide: 'Ex 16', title: bi('Plate sliding on a rotating link', 'صفيحة تنزلق على link دوّارة'), topic: corT,
   text: p => bi(`The crank $OA$ rotates at ${abs(p.w2)} rad/s (${dirWord(p.w2).en}) and its angular acceleration is ${abs(p.al2)} rad/s² (${dirWord(p.al2).en}). Corner $B$ of the plate slides on a fixed inclined guide and corner $C$ slides on link $DE$. $C'$ is the coinciding point on $DE$. Find the velocity and acceleration of $E$, and the angular velocity and acceleration of the plate and of $DE$.`,
-    `يدور الكرنك $OA$ بسرعة ${abs(p.w2)} rad/s (${dirWord(p.w2).ar}) وتسارعه الزاوي ${abs(p.al2)} rad/s² (${dirWord(p.al2).ar}). الركن $B$ من الصفيحة ينزلق في مجرى ثابت مائل والركن $C$ ينزلق على الوصلة $DE$. $C'$ هي النقطة المنطبقة عليه على $DE$. أوجد سرعة وتسارع $E$ والسرعة والتسارع الزاويين للصفيحة وللوصلة $DE$.`),
+    `يدور الكرنك $OA$ بسرعة ${abs(p.w2)} rad/s (${dirWord(p.w2).ar}) وتسارعه الزاوي ${abs(p.al2)} rad/s² (${dirWord(p.al2).ar}). الركن $B$ من الصفيحة ينزلق في مجرى ثابت مائل والركن $C$ ينزلق على الـ link $DE$. $C'$ هي النقطة المنطبقة عليه على $DE$. أوجد سرعة وتسارع $E$ والسرعة والتسارع الزاويين للصفيحة وللـ link $DE$.`),
   find: 'v_E,\\; a_E,\\; \\omega_{BA},\\; \\omega_{DE},\\; \\alpha_{BA},\\; \\alpha_{DE}',
   params: [L('OA', 'OA', 2, 'cm', len2('O', 'A')), L('AB', 'AB', 7, 'cm', len2('A', 'B')), L('BC', 'BC', 4, 'cm', len2('B', 'C')), L('AC', 'AC', 5, 'cm', len2('A', 'C')), L('DE', 'DE', 8, 'cm', len2('D', 'E')), L('OD', 'OD', 8, 'cm', bi('distance between the fixed pivots', 'المسافة بين المفصلين الثابتين')), th2(45), A('phi', '\\varphi', 10, bi('slope of the fixed guide of $B$', 'ميل المجرى الثابت للنقطة $B$'), { min: -80, max: 80 }), w2p(-20), a2p(100)],
   units: same('cm'), scale: { v: { k: 1, paper: 'mm', L0: 40 }, a: { k: 0.1, paper: 'mm', L0: 80 } },

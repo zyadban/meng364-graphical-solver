@@ -44,7 +44,7 @@ export class Script {
 
   constructor(public cfg: ScriptCfg, public geo: Geo, public p: P) {
     for (const f of cfg.fixed) { this.tipV[f] = Z; this.tipA[f] = Z; }
-    this.boards.mech = { id: 'mech', kind: 'mech', title: bi('Mechanism', 'الآلية'), els: [], figure: cfg.figure };
+    this.boards.mech = { id: 'mech', kind: 'mech', title: bi('Mechanism', 'الآلية'), els: [], figure: cfg.figure, cols: this.cols };
   }
 
   /* ---------- small helpers ---------- */
@@ -54,6 +54,9 @@ export class Script {
     const d = this.cfg.links[n] ?? { name: '' };
     return { n, name: d.name, w: d.w ?? `w${n}`, al: d.al ?? `al${n}`, wt: d.wt ?? `\\omega_{${n}}`, alt: d.alt ?? `\\alpha_{${n}}`, c: d.c ?? LINKCOL[n] ?? 'gnd' as Col };
   }
+  get cols(): Record<number, Col> { return Object.fromEntries([2, 3, 4, 5, 6].map(n => [n, this.lk(n).c])); }
+  /** a segment is called by its link name when it is a whole link, so r_{BC} and not r_{CB} */
+  seg(a: string, b: string) { const x = this.pn(a), y = this.pn(b); return Object.values(this.cfg.links).some(l => l.name === y + x) ? y + x : x + y; }
   isFixed(n: string) { return this.cfg.fixed.includes(n); }
   L(a: string, b: string) { return dist(this.pt(a), this.pt(b)); }
   get poleName() { return this.cfg.fixed.map(f => this.pn(f)).join(','); }
@@ -100,8 +103,8 @@ export class Script {
   drawn(s: Scale, mag: number) { return `${num(mag * s.k)} ${s.paper}`; }
   spinHow(base: string, x: string, s: number): Bi {
     const w = spinWord(s), b = this.pn(base), X = this.pn(x);
-    return s === 0 ? bi('The length is zero, so the link does not rotate at this instant.', 'الطول صفر، إذن الوصلة لا تدور في هذه اللحظة.')
-      : bi(`Put the vector at $${X}$ on the real link: it turns $${X}$ around $${b}$ ${w.en}.`, `ضع المتجه عند $${X}$ على الوصلة الحقيقية: ستجده يدير $${X}$ حول $${b}$ ${w.ar}.`);
+    return s === 0 ? bi('The length is zero, so the link does not rotate at this instant.', 'الطول صفر، إذن الـ link لا تدور في هذه اللحظة.')
+      : bi(`Put the vector at $${X}$ on the real link: it turns $${X}$ around $${b}$ ${w.en}.`, `ضع المتجه عند $${X}$ على الـ link الحقيقية: ستجده يدير $${X}$ حول $${b}$ ${w.ar}.`);
   }
   /** four arrows at right angles, the true one among them */
   protected dirMist(opposite: Bi, side: Bi) { return [{ off: 180, msg: opposite }, { off: 90, msg: side }, { off: -90, msg: side }]; }
@@ -139,19 +142,19 @@ export class Script {
     this.def(l.w, l.wt, l.c); if (!this.q[l.w]) this.reg(l.w, 'spin', w, 'rad/s');
     this.def(k, `v_{${X}}`, l.c); this.reg(k, 'vec', v, this.cfg.units.v); this.tipV[o.x] = v;
     this.step('vel', ['mech'], bi(`Velocity of $${X}$`, `سرعة النقطة $${X}$`),
-      bi(`Multiply the speed of link ${o.link} by its length $${O}${X}$.`, `اضرب سرعة الوصلة ${o.link} في طولها $${O}${X}$.`),
+      bi(`Multiply the speed of link ${o.link} by its length $${O}${X}$.`, `اضرب سرعة الـ link ${o.link} في طولها $${O}${X}$.`),
       bi(`$${X}$ moves on a circle around $${O}$. So its velocity is perpendicular to $${O}${X}$ and points the way $${l.wt}$ turns.`,
         `النقطة $${X}$ تتحرك على دائرة حول $${O}$. لذلك سرعتها عمودية على $${O}${X}$ وفي اتجاه دوران $${l.wt}$.`));
     this.eq(`${this.t(k, true)} = \\vec{v}_{${O}} + \\vec{v}_{${X}/${O}}, \\qquad \\vec{v}_{${O}} = 0`);
     this.eq(`${this.t(k)} = ${this.t(l.w)}\\, r_{${O}${X}} = ${num(Math.abs(w))} \\times ${num(r)}`, this.res(k));
-    this.onMechSpin(o.link, o.o, w, 'w');
+    this.onMechSpin(o.link, o.o, w, 'w'); if (w) this.boards.mech.els[this.boards.mech.els.length - 1].from = 0; /* the given sense is part of the figure */
     this.onMech(o.x, v, k); this.el('mech', { t: 'right', p: this.pt(o.x), u: sub(this.pt(o.o), this.pt(o.x)), v, c: l.c });
     const u = this.cfg.units, m: Mist[] = [
       { val: Math.abs(w) * Math.abs(w) * r, msg: bi('That is $\\omega^2 r$, the normal acceleration. Velocity needs $\\omega r$.', 'هذه $\\omega^2 r$ وهي التسارع العمودي. السرعة هي $\\omega r$.') }];
     if (u.k !== 1) m.push({ val: Math.abs(w) * r / u.k, msg: bi(`The length is still in ${u.given}. Convert it to ${u.len} first.`, `الطول ما زال بوحدة ${u.given}. حوّله إلى ${u.len} أولًا.`) });
     m.push({ val: Math.abs(w) * r * 60 / (2 * Math.PI), msg: bi('It looks like the speed is still in rpm. Convert it to rad/s.', 'يبدو أن السرعة ما زالت بوحدة rpm. حوّلها إلى rad/s.') });
     this.ask({ id: k, k, prompt: bi(`Find the velocity of $${X}$.`, `أوجد سرعة النقطة $${X}$.`), tex: `v_{${X}}`, val: len(v), unit: u.v, ang: ang(v), mist: m,
-      dirMist: this.dirMist(bi('That is the opposite sense. Look again at which way the crank turns.', 'هذا عكس الاتجاه. انظر مرة أخرى إلى اتجاه دوران الكرنك.'), bi(`That arrow is along the crank. A point on a rotating link moves perpendicular to it.`, 'هذا السهم على امتداد الكرنك. النقطة على وصلة دوّارة تتحرك عموديًا عليها.')),
+      dirMist: this.dirMist(bi('That is the opposite sense. Look again at which way the crank turns.', 'هذا عكس الاتجاه. انظر مرة أخرى إلى اتجاه دوران الكرنك.'), bi(`That arrow is along the crank. A point on a rotating link moves perpendicular to it.`, 'هذا السهم على امتداد الكرنك. النقطة على link دوّارة تتحرك عموديًا عليها.')),
       hint1: bi(`$${X}$ travels on a circle with centre $${O}$.`, `النقطة $${X}$ تتحرك على دائرة مركزها $${O}$.`), hint2: `v_{${X}} = \\omega\\, r_{${O}${X}}` });
     this.pend.v.push({ k, from: Z, to: v, tip: o.x });
   }
@@ -217,14 +220,14 @@ export class Script {
     if (b.t === 'rel') {
       const l = this.lk(b.link), r = sub(px, this.pt(b.base)), fx = this.isFixed(b.base);
       const pre: { k: string; v: V2 }[] = [];
-      let s = tip[b.base], k = fx ? 'v' + X : `v${X}${b.base}`, tex = fx ? `v_{${N(X)}}` : `v_{${N(X)}/${N(b.base)}}`;
+      let s = tip[b.base], k = fx ? 'v' + X : `v${X}${b.base}`, tex = `v_{${N(X)}/${N(b.base)}}`;
       if (ph === 'a') {
         const w = this.om[b.link], an = mul(r, -w * w), kn = `an${X}${b.base}`;
         this.def(kn, `a^{n}_{${N(X)}/${N(b.base)}}`, l.c); this.reg(kn, 'vec', an, this.cfg.units.a);
         pre.push({ k: kn, v: an }); s = add(s, an); k = `at${X}${b.base}`; tex = `a^{t}_{${N(X)}/${N(b.base)}}`;
       }
       this.def(k, tex, l.c);
-      return { b, s, s0: tip[b.base], u: perp(unit(r)), k, rev: false, pre, lab: `\\perp ${N(b.base)}${N(X)}`, c: l.c, how: bi(`perpendicular to $${N(b.base)}${N(X)}$`, `عمودي على $${N(b.base)}${N(X)}$`) };
+      return { b, s, s0: tip[b.base], u: perp(unit(r)), k, rev: false, pre, lab: `\\perp ${this.seg(b.base, X)}`, c: l.c, how: bi(`perpendicular to $${this.seg(b.base, X)}$`, `عمودي على $${this.seg(b.base, X)}$`) };
     }
     if (b.t === 'guide') {
       const k = L + X; this.def(k, `${L}_{${N(X)}}`, 'gnd');
@@ -242,7 +245,7 @@ export class Script {
     const A = ph, N = (n: string) => this.pn(n), abs = (n: string) => `\\vec{${A}}_{${N(n)}}`, b = pl.b;
     const pre = pl.pre.map(x => this.t(x.k, true) + ' + ').join('');
     if (b.t === 'guide') return `${this.t(pl.k, true)}\\;\\text{: ${b.word.en}}`;
-    if (b.t === 'rel') return this.isFixed(b.base) ? `${abs(X)} = \\underbrace{${abs(b.base)}}_{0} + ${ph === 'v' ? `\\vec{v}_{${N(X)}/${N(b.base)}}` : pre + this.t(pl.k, true)}` : `${abs(X)} = ${abs(b.base)} + ${pre}${this.t(pl.k, true)}`;
+    if (b.t === 'rel') return this.isFixed(b.base) ? `${abs(X)} = \\underbrace{${abs(b.base)}}_{0} + ${pre}${this.t(pl.k, true)}` : `${abs(X)} = ${abs(b.base)} + ${pre}${this.t(pl.k, true)}`;
     return b.t === 'slotFrom' ? `${abs(X)} = ${abs(b.base)} + ${pre}${this.t(pl.k, true)}` : `${abs(b.known)} = ${abs(X)} + ${pre}${this.t(pl.k, true)}`;
   }
 
@@ -253,7 +256,7 @@ export class Script {
     const hit = meet(A.s, A.u, B.s, B.u);
     if (hit.sin < MIN_SIN) throw new ConfigError('toggle',
       bi(`This is a dead (toggle) position: the two directions that locate $${N}$ are parallel, so they never cross and the ${word.en} is not defined. Change the crank angle or one link length a little.`,
-        `هذا وضع ميت (toggle): الاتجاهان اللذان يحددان $${N}$ متوازيان فلا يتقاطعان، و${word.ar} غير محددة. غيّر زاوية الكرنك أو طول إحدى الوصلات قليلًا.`), this.cfg.params);
+        `هذا وضع ميت (toggle): الاتجاهان اللذان يحددان $${N}$ متوازيان فلا يتقاطعان، و${word.ar} غير محددة. غيّر زاوية الكرنك أو طول إحدى الـ links قليلًا.`), this.cfg.params);
     const P = hit.pt;
 
     /* 1. equations and directions */
@@ -269,20 +272,20 @@ export class Script {
       if (pres.length) {
         this.step(phase, ['mech', ...(this.boards.acc ? ['acc'] : ['vel'])], bi(`Normal components for $${N}$`, `المركبات العمودية للنقطة $${N}$`),
           bi(`Write $a_{${N}}$ in two ways and compute every normal part now.`, `اكتب $a_{${N}}$ بطريقتين واحسب كل مركبة عمودية الآن.`),
-          bi('We already know every $\\omega$, so each $a^n = \\omega^2 r$ is fully known: along the link, toward the centre of rotation.', 'كل قيم $\\omega$ معلومة، لذلك $a^n = \\omega^2 r$ معلومة بالكامل: على امتداد الوصلة ونحو مركز الدوران.'));
+          bi('We already know every $\\omega$, so each $a^n = \\omega^2 r$ is fully known: along the link, toward the centre of rotation.', 'كل قيم $\\omega$ معلومة، لذلك $a^n = \\omega^2 r$ معلومة بالكامل: على امتداد الـ link ونحو مركز الدوران.'));
         this.clearMech();
         for (const z of [A, B]) {
           this.eq(this.vecEq(ph, X, z));
           if (z.b.t !== 'rel') continue;
           const w = this.om[z.b.link], r = this.L(z.b.base, X), k = z.pre[0].k, l = this.lk(z.b.link), c = this.pn(z.b.base);
-          this.eq(`${this.t(k)} = ${this.tl(z.b.link)}^2\\, r_{${c}${N}} = ${num(Math.abs(w))}^2 \\times ${num(r)}`, this.res(k));
+          this.eq(`${this.t(k)} = ${this.tl(z.b.link)}^2\\, r_{${this.seg(z.b.base, X)}} = ${num(Math.abs(w))}^2 \\times ${num(r)}`, this.res(k));
           this.onMech(X, z.pre[0].v, k);
           if (z.pre[0].v[0] === 0 && z.pre[0].v[1] === 0) continue;
           this.ask({ id: k, k, prompt: bi(`Find $${this.raw(k)}$.`, `أوجد $${this.raw(k)}$.`), tex: this.raw(k), val: this.q[k].val, unit: un, ang: ang(z.pre[0].v), mist: [
             { val: Math.abs(w) * r, msg: bi(`That is $\\omega r$, a velocity. The normal acceleration uses $\\omega^2$.`, 'هذه $\\omega r$ وهي سرعة. التسارع العمودي يستخدم $\\omega^2$.') },
             ...(this.cfg.units.k !== 1 ? [{ val: w * w * r / this.cfg.units.k, msg: bi(`The length is still in ${this.cfg.units.given}.`, `الطول ما زال بوحدة ${this.cfg.units.given}.`) }] : [])],
-            dirMist: this.dirMist(bi(`$a^n$ never points outward. It always points from $${N}$ toward the centre $${c}$.`, `$a^n$ لا تتجه للخارج أبدًا، بل دائمًا من $${N}$ نحو المركز $${c}$.`), bi('That is the tangential direction. The normal part lies along the link.', 'هذا اتجاه المركبة المماسية. المركبة العمودية تكون على امتداد الوصلة.')),
-            hint1: bi(`Use the angular velocity you found for link ${l.n}, and think about where the centre of rotation is.`, `استخدم السرعة الزاوية للوصلة ${l.n}، وفكّر أين مركز الدوران.`), hint2: `a^n = \\omega^2 r` });
+            dirMist: this.dirMist(bi(`$a^n$ never points outward. It always points from $${N}$ toward the centre $${c}$.`, `$a^n$ لا تتجه للخارج أبدًا، بل دائمًا من $${N}$ نحو المركز $${c}$.`), bi('That is the tangential direction. The normal part lies along the link.', 'هذا اتجاه المركبة المماسية. المركبة العمودية تكون على امتداد الـ link.')),
+            hint1: bi(`Use the angular velocity you found for link ${l.n}, and think about where the centre of rotation is.`, `استخدم السرعة الزاوية للـ link ${l.n}، وفكّر أين مركز الدوران.`), hint2: `a^n = \\omega^2 r` });
         }
       }
     }
@@ -310,9 +313,11 @@ export class Script {
       bi(`Draw a light line ${A.how.en}, and another one ${B.how.en}.`, `ارسم خطًا خفيفًا ${A.how.ar}، وخطًا آخر ${B.how.ar}.`),
       bi(`$${N}$ must lie on both lines, because both equations describe the same point.`, `يجب أن تقع $${N}$ على الخطين معًا لأن المعادلتين تصفان النقطة نفسها.`));
     for (const z of [A, B]) {
-      const st = z.b.t === 'guide' || (z.b.t === 'rel' && this.isFixed(z.b.base) && vel) ? bi('the pole', 'القطب') : bi('the end of the last known vector', 'نهاية آخر متجه معلوم');
-      this.eq(`\\text{line for } ${this.t(z.k)}: \\; ${z.b.t === 'guide' ? '' : z.lab} \\;\\text{${z.b.t === 'guide' ? z.b.word.en + ', ' : ', '}through ${st.en}}`, undefined, 'find');
+      const last = z.pre.filter(x => len(x.v) > 0).pop(), from = z.b.t === 'guide' ? bi('the pole', '') : z.b.t === 'rel' && !last ? bi(this.isFixed(z.b.base) ? 'the pole' : this.pn(z.b.base), '') : null;
+      const at = last ? (z.rev ? `\\text{start of } ${this.t(last.k)}` : `\\text{end of } ${this.t(last.k)}`) : from && from.en !== 'the pole' ? from.en : from ? '\\text{the pole}' : this.pn(z.b.t === 'slotTo' ? z.b.known : (z.b as { base: string }).base);
+      this.eq(`${this.t(z.k)}: \\; {${z.b.t === 'guide' ? `\\text{${z.b.word.en}}` : z.lab}}, \\;\\text{from } {${at}}`, undefined, 'find');
       this.el(id, { t: 'line', p: z.s, u: z.u, c: z.c, lab: z.lab, k: z.k });
+      if (last && z.pre.length === 1 && Math.abs(unit(last.v)[0] * z.u[0] + unit(last.v)[1] * z.u[1]) < 1e-9) { const P0 = (z.rev ? 1 : -1); this.el(id, { t: 'right', p: z.s, u: mul(last.v, P0), v: sub(P, z.s), c: z.c }); }
       if (!vel) { this.clear('mech', e => e.k === z.pre[0]?.k && e.k !== 'cor'); this.onMech(z.b.t === 'slotTo' ? z.b.known : X, z.u, z.k, { both: true, dash: true }); }
     }
     if (!vel) for (const z of [A, B]) this.askDir(z, X);
@@ -335,6 +340,7 @@ export class Script {
         dirMist: this.dirMist(bi('Opposite sense. The arrow starts at the known point and ends at the crossing.', 'عكس الاتجاه. السهم يبدأ من النقطة المعلومة وينتهي عند التقاطع.'), bi('That direction is not on the construction line you drew.', 'هذا الاتجاه ليس على خط الإنشاء الذي رسمته.')),
         hint1: bi('The scale was multiplied when you drew, so now go back.', 'ضربنا في المقياس عند الرسم، والآن نعود بالعكس.'), hint2: `${this.raw(z.k)} = \\dfrac{\\text{length}}{${num(sc.k)}}` });
     }
+    for (const z of [A, B]) if (vel && z.b.t === 'rel' && this.isFixed(z.b.base)) { this.eq(`v_{${N}} = ${this.t(z.k)} \\quad (v_{${this.pn(z.b.base)}} = 0)`); this.q[z.k].tex = `v_{${N}} = ${this.raw(z.k)}`; }
     const kx = (vel ? 'v' : 'a') + X;
     if (!this.q[kx]) {
       this.def(kx, `${ph}_{${N}}`, vel ? 'gnd' : (A.b.t === 'rel' && this.isFixed(A.b.base) ? A.c : B.c));
@@ -350,21 +356,21 @@ export class Script {
     if (rels.length) {
       const g = vel ? '\\omega' : '\\alpha';
       this.step(phase, ['mech', id], bi(vel ? 'Angular velocities' : 'Angular accelerations', vel ? 'السرعات الزاوية' : 'التسارعات الزاوية'),
-        bi(vel ? 'Divide each relative velocity by the length of its link, then find the sense of rotation.' : 'Divide each tangential part by the length of its link, then find the sense.', vel ? 'اقسم كل سرعة نسبية على طول وصلتها ثم حدّد اتجاه الدوران.' : 'اقسم كل مركبة مماسية على طول وصلتها ثم حدّد الاتجاه.'), null);
+        bi(vel ? 'Divide each relative velocity by the length of its link, then find the sense of rotation.' : 'Divide each tangential part by the length of its link, then find the sense.', vel ? 'اقسم كل سرعة نسبية على طول الـ link ثم حدّد اتجاه الدوران.' : 'اقسم كل مركبة مماسية على طول الـ link ثم حدّد الاتجاه.'), null);
       const why: Bi[] = [];
       for (const z of rels) {
         const b = z.b as { base: string; link: number }, l = this.lk(b.link), r = sub(this.pt(X), this.pt(b.base)), v = this.q[z.k].vec!, R = len(r);
         const s = Math.sign(cross(r, v)) * len(v) / R, key = vel ? l.w : l.al, bn = this.pn(b.base);
         (vel ? this.om : this.al)[b.link] = s; this.tl(b.link); this.reg(key, 'spin', s, vel ? 'rad/s' : 'rad/s²');
-        this.eq(`${this.t(key)} = \\dfrac{${this.t(z.k)}}{r_{${bn}${N}}} = \\dfrac{${num(len(v))}}{${num(R)}}`, this.res(key));
+        this.eq(`${this.t(key)} = \\dfrac{${this.t(z.k)}}{r_{${this.seg(b.base, X)}}} = \\dfrac{${num(len(v))}}{${num(R)}}`, this.res(key));
         this.onMechSpin(b.link, this.mid(b.link, b.base, X), s, vel ? 'w' : 'al');
         why.push(this.spinHow(b.base, X, Math.sign(s)));
         const un2 = vel ? 'rad/s' : 'rad/s²';
-        if (s) this.ask({ id: key, k: key, prompt: bi(`Find $${vel ? l.wt : l.alt}$ of link $${l.name}$ and its direction.`, `أوجد $${vel ? l.wt : l.alt}$ للوصلة $${l.name}$ واتجاهها.`), tex: vel ? l.wt : l.alt, val: Math.abs(s), unit: un2, spin: Math.sign(s),
+        if (s) this.ask({ id: key, k: key, prompt: bi(`Find $${vel ? l.wt : l.alt}$ of link $${l.name}$ and its direction.`, `أوجد $${vel ? l.wt : l.alt}$ للـ link $${l.name}$ واتجاهها.`), tex: vel ? l.wt : l.alt, val: Math.abs(s), unit: un2, spin: Math.sign(s),
           mist: [{ val: len(v) * R, msg: bi(`You multiplied by the length. $${g} = \\text{(vector)}/r$.`, `ضربت في الطول. $${g}$ تساوي المتجه مقسومًا على $r$.`) },
             ...(this.cfg.units.k !== 1 ? [{ val: len(v) / R * this.cfg.units.k, msg: bi(`The length must be in ${this.cfg.units.len}, not ${this.cfg.units.given}.`, `يجب أن يكون الطول بوحدة ${this.cfg.units.len} وليس ${this.cfg.units.given}.`) }] : [])],
-          dirMist: [{ off: 180, msg: bi(`CW and CCW are swapped. Place the vector at $${N}$ and see which way it pushes the link around $${bn}$.`, `الاتجاهان CW و CCW معكوسان. ضع المتجه عند $${N}$ وانظر كيف يدفع الوصلة حول $${bn}$.`) }],
-          hint1: bi(`Take the vector from the polygon, place it at $${N}$, and let it push the link around $${bn}$.`, `خذ المتجه من المضلع وضعه عند $${N}$ ودعه يدفع الوصلة حول $${bn}$.`), hint2: `${g} = \\dfrac{${this.raw(z.k)}}{r_{${bn}${N}}}` });
+          dirMist: [{ off: 180, msg: bi(`CW and CCW are swapped. Place the vector at $${N}$ and see which way it pushes the link around $${bn}$.`, `الاتجاهان CW و CCW معكوسان. ضع المتجه عند $${N}$ وانظر كيف يدفع الـ link حول $${bn}$.`) }],
+          hint1: bi(`The size is the relative ${vel ? 'velocity' : 'tangential acceleration'} divided by the length of the link. For the sense, place the vector at $${N}$ and let it push the link around $${bn}$.`, `المقدار هو ${vel ? 'السرعة النسبية' : 'التسارع المماسي النسبي'} مقسومًا على طول الـ link. ولمعرفة الاتجاه: خذ المتجه من المضلع وضعه عند $${N}$ ودعه يدفع الـ link حول $${bn}$.`), hint2: `${g} = \\dfrac{${this.raw(z.k)}}{r_{${this.seg(b.base, X)}}}` });
       }
       this.cur.why = { en: [...new Set(why.map(w => w.en))].join(' '), ar: [...new Set(why.map(w => w.ar))].join(' ') };
     }
@@ -372,7 +378,7 @@ export class Script {
   private whyDirs(X: string, A: { b: Branch }, B: { b: Branch }): Bi {
     const N = this.pn(X), en: string[] = [], ar: string[] = [];
     for (const b of [A.b, B.b]) {
-      if (b.t === 'rel') { en.push(`$${this.pn(b.base)}${N}$ is rigid, so $${N}$ can only circle around $${this.pn(b.base)}$: the vector is perpendicular to $${this.pn(b.base)}${N}$.`); ar.push(`الوصلة $${this.pn(b.base)}${N}$ صلبة، لذلك $${N}$ تدور فقط حول $${this.pn(b.base)}$: المتجه عمودي على $${this.pn(b.base)}${N}$.`); }
+      if (b.t === 'rel') { en.push(`$${this.seg(b.base, X)}$ is rigid, so $${N}$ can only circle around $${this.pn(b.base)}$: the vector is perpendicular to $${this.seg(b.base, X)}$.`); ar.push(`الـ link $${this.seg(b.base, X)}$ صلبة، لذلك $${N}$ تدور فقط حول $${this.pn(b.base)}$: المتجه عمودي على $${this.seg(b.base, X)}$.`); }
       else if (b.t === 'guide') { en.push(`The guide lets $${N}$ move only ${b.word.en}ly.`.replace('along the guidely', 'along the guide')); ar.push(`المجرى يسمح للنقطة $${N}$ بالحركة في اتجاه واحد فقط (${b.word.ar}).`); }
       else { en.push(`The slider can only slide along the slot, so the relative velocity is parallel to $${b.slot}$.`); ar.push(`المنزلق يتحرك على امتداد المجرى فقط، لذلك السرعة النسبية موازية لـ $${b.slot}$.`); }
     }
@@ -384,17 +390,17 @@ export class Script {
       const k = `$${this.raw(x.k)}$`;
       if (z.rev) { en.push(`${k} ends at $${this.pn((z.b as { known: string }).known)}$, because the equation of $${this.pn((z.b as { known: string }).known)}$ adds it to $${this.pn(X)}$.`); ar.push(`${k} ينتهي عند $${this.pn((z.b as { known: string }).known)}$ لأن معادلتها تضيفه إلى $${this.pn(X)}$.`); continue; }
       const base = (z.b as { base: string }).base, fx = this.isFixed(base);
-      en.push(`${k} starts at ${fx ? 'the pole' : `$${this.pn(base)}$`}.`); ar.push(`${k} يبدأ من ${fx ? 'القطب' : `$${this.pn(base)}$`}.`);
+      en.push(`${k} is added to ${fx ? 'a fixed point, so it starts at the pole' : `$${this.pn(base)}$, so it starts at point $${this.pn(base)}$`}.`); ar.push(`${k} يُضاف إلى ${fx ? 'نقطة ثابتة، لذلك يبدأ من القطب' : `$${this.pn(base)}$، لذلك يبدأ من النقطة $${this.pn(base)}$`}.`);
     }
     return bi(en.join(' '), ar.join(' '));
   }
   private askDir(z: { b: Branch; k: string; how: Bi; lab: string }, X: string) {
-    const b = z.b, N = this.pn(X), sym = `$${this.raw(z.k)}$`;
+    const b = z.b, sym = `$${this.raw(z.k)}$`;
     if (b.t === 'guide') return;
-    const isRel = b.t === 'rel', ln = isRel ? `${this.pn(b.base)}${N}` : b.slot;
+    const isRel = b.t === 'rel', ln = isRel ? this.seg(b.base, X) : b.slot;
     this.ask({ id: 'dir-' + z.k, k: z.k, prompt: bi(`Which direction must ${sym} have?`, `ما الاتجاه الذي يجب أن يكون عليه ${sym}؟`), choices: [
       { label: bi(`perpendicular to $${ln}$`, `عمودي على $${ln}$`), ok: isRel, msg: bi('The slider cannot cross the slot, it can only slide along it.', 'المنزلق لا يستطيع عبور المجرى، بل ينزلق على امتداده فقط.') },
-      { label: bi(`parallel to $${ln}$`, `موازٍ لـ $${ln}$`), ok: !isRel, msg: bi('That would mean the link gets longer or shorter. A rigid link cannot.', 'هذا يعني أن الوصلة تطول أو تقصر، والوصلة الصلبة لا يمكنها ذلك.') },
+      { label: bi(`parallel to $${ln}$`, `موازٍ لـ $${ln}$`), ok: !isRel, msg: bi('That would mean the link gets longer or shorter. A rigid link cannot.', 'هذا يعني أن الـ link تطول أو تقصر، والـ link الصلبة لا يمكنها ذلك.') },
       { label: bi('unknown, it must be measured', 'مجهول ويجب قياسه'), ok: false, msg: bi('The direction is known from the constraint. Only the length is unknown.', 'الاتجاه معلوم من القيد، والمجهول هو الطول فقط.') }],
       hint1: isRel ? bi('Ask: how can this point move if the other end of the link is held still?', 'اسأل: كيف تتحرك هذه النقطة لو ثبّتنا الطرف الآخر للوصلة؟') : bi('Ask: where does the slot allow the slider to go?', 'اسأل: إلى أين يسمح المجرى للمنزلق بالحركة؟'), hint2: `${this.raw(z.k)} ${z.lab}` });
   }
@@ -416,10 +422,10 @@ export class Script {
     const k = ph + o.x, word = vel ? bi('Velocity', 'السرعة') : bi('Acceleration', 'التسارع');
     this.def(k, `${ph}_{${nx}}`, 'img'); this.reg(k, 'vec', x, un);
     this.step(vel ? 'vel' : 'acc', ['mech', id], bi(`${word.en} image: point $${nx}$`, `صورة ${word.ar}: النقطة $${nx}$`),
-      straight ? bi(`Place $${nx}$ on the line $${na}${nb}$ of the diagram, at the same proportion as on the link.`, `ضع $${nx}$ على الخط $${na}${nb}$ في المخطط بنفس النسبة الموجودة على الوصلة.`)
-        : bi(`Build a small triangle $${na}${nb}${nx}$ on the line $${na}${nb}$ of the diagram, similar to the real plate.`, `ارسم مثلثًا صغيرًا $${na}${nb}${nx}$ على الخط $${na}${nb}$ في المخطط مشابهًا للوصلة الحقيقية.`),
-      straight ? bi('A rigid link appears in the diagram as a scaled copy of itself, so ratios stay the same.', 'الوصلة الصلبة تظهر في المخطط كنسخة مصغرة منها، لذلك تبقى النسب نفسها.')
-        : bi(`The image is a turned and scaled copy, never a mirrored one. Going $${na}\\to${nb}\\to${nx}$ must turn the same way as on the link.`, `الصورة نسخة مُدارة ومصغّرة وليست معكوسة أبدًا. المرور $${na}\\to${nb}\\to${nx}$ يجب أن يدور بنفس اتجاه الوصلة.`));
+      straight ? bi(`Place $${nx}$ on the line $${na}${nb}$ of the diagram, at the same proportion as on the link.`, `ضع $${nx}$ على الخط $${na}${nb}$ في المخطط بنفس النسبة الموجودة على الـ link.`)
+        : bi(`Build a small triangle $${na}${nb}${nx}$ on the line $${na}${nb}$ of the diagram, similar to the real plate.`, `ارسم مثلثًا صغيرًا $${na}${nb}${nx}$ على الخط $${na}${nb}$ في المخطط مشابهًا للـ link الحقيقية.`),
+      straight ? bi('A rigid link appears in the diagram as a scaled copy of itself, so ratios stay the same.', 'الـ link الصلبة تظهر في المخطط كنسخة مصغرة منها، لذلك تبقى النسب نفسها.')
+        : bi(`The image is a turned and scaled copy, never a mirrored one. Going $${na}\\to${nb}\\to${nx}$ must turn the same way as on the link.`, `الصورة نسخة مُدارة ومصغّرة وليست معكوسة أبدًا. المرور $${na}\\to${nb}\\to${nx}$ يجب أن يدور بنفس اتجاه الـ link.`));
     const im = (p: string, q: string) => `\\overline{${p}${q}}`;
     if (straight) this.eq(`\\dfrac{${im(na, nx)}}{${im(na, nb)}} = \\dfrac{r_{${na}${nx}}}{r_{${na}${nb}}} = \\dfrac{${num(AX)}}{${num(AB)}} = ${num(AX / AB)}`);
     else {
@@ -434,9 +440,9 @@ export class Script {
     this.onMech(o.x, x, k);
     const mm = len(x);
     if (!straight) this.ask({ id: 'img-' + k, prompt: bi(`On the diagram, in which order must $${na}$, $${nb}$, $${nx}$ turn?`, `على المخطط، بأي اتجاه يجب أن تدور $${na}$ ثم $${nb}$ ثم $${nx}$؟`), choices: [
-      { label: bi('the same way as on the real link', 'بنفس اتجاه الوصلة الحقيقية'), ok: true },
-      { label: bi('the opposite way (mirrored)', 'بالاتجاه المعاكس (صورة معكوسة)'), ok: false, msg: bi('That is the mirrored image. The link only turns and scales in the diagram, it never flips over.', 'هذه صورة معكوسة. الوصلة في المخطط تدور وتصغر فقط ولا تنقلب.') }],
-      hint1: bi('Trace the letters on the real plate first.', 'تتبّع الحروف على الوصلة الحقيقية أولًا.'), hint2: `${na}\\to ${nb}\\to ${nx}` });
+      { label: bi('the same way as on the real link', 'بنفس اتجاه الـ link الحقيقية'), ok: true },
+      { label: bi('the opposite way (mirrored)', 'بالاتجاه المعاكس (صورة معكوسة)'), ok: false, msg: bi('That is the mirrored image. The link only turns and scales in the diagram, it never flips over.', 'هذه صورة معكوسة. الـ link في المخطط تدور وتصغر فقط ولا تنقلب.') }],
+      hint1: bi('Trace the letters on the real plate first.', 'تتبّع الحروف على الـ link الحقيقية أولًا.'), hint2: `${na}\\to ${nb}\\to ${nx}` });
     if (mm > 0) this.ask({ id: k, k, prompt: bi(`From the pole to $${nx}$ the ruler reads ${num(mm * sc.k)} ${sc.paper}. Find $${this.raw(k)}$.`, `من القطب إلى $${nx}$ قراءة المسطرة ${num(mm * sc.k)} ${sc.paper}. أوجد $${this.raw(k)}$.`), tex: this.raw(k), val: mm, unit: un, ang: ang(x),
       mist: sc.k === 1 ? [] : [{ val: mm * sc.k, msg: bi('That is the length on paper. Divide it by the scale.', 'هذا هو الطول على الورق. اقسمه على المقياس.') }],
       dirMist: this.dirMist(bi('Opposite sense. Absolute vectors start at the pole.', 'عكس الاتجاه. المتجهات المطلقة تبدأ من القطب.'), bi(`Draw it from the pole to $${nx}$.`, `ارسمه من القطب إلى $${nx}$.`)),
@@ -451,10 +457,10 @@ export class Script {
     const has = len(c) > 0;
     this.boards.cor = { id: 'cor', kind: 'cor', title: bi('Coriolis direction', 'اتجاه Coriolis'), els: [] };
     this.step('cor', ['mech', 'cor'], bi('Coriolis acceleration', 'تسارع Coriolis'),
-      has ? bi(`Compute $2\\,\\omega\\, v$. For the direction, take $${this.raw('vrel')}$ and rotate it 90° the way link ${o.link} turns.`, `احسب $2\\,\\omega\\, v$. لمعرفة الاتجاه خذ $${this.raw('vrel')}$ وأدره 90° بنفس اتجاه دوران الوصلة ${o.link}.`)
-        : bi(`Check if the slotted link rotates. Here $${l.wt} = 0$ or nothing slides, so there is no Coriolis part.`, `تحقق هل الوصلة ذات المجرى تدور. هنا $${l.wt} = 0$ أو لا يوجد انزلاق، لذلك لا يوجد جزء Coriolis.`),
-      has ? bi('A point sliding on a link that is turning is also swept sideways. That sideways part is perpendicular to the slot.', 'النقطة التي تنزلق على وصلة تدور تُدفع أيضًا إلى الجانب. هذا الجزء الجانبي عمودي على المجرى.')
-        : bi('Coriolis needs both: sliding and rotation of the link that carries the slot.', 'تسارع Coriolis يحتاج الأمرين معًا: انزلاق ودوران الوصلة التي تحمل المجرى.'));
+      has ? bi(`Compute $2\\,\\omega\\, v$. For the direction, take $${this.raw('vrel')}$ and rotate it 90° the way link ${o.link} turns.`, `احسب $2\\,\\omega\\, v$. لمعرفة الاتجاه خذ $${this.raw('vrel')}$ وأدره 90° بنفس اتجاه دوران الـ link ${o.link}.`)
+        : bi(`Check if the slotted link rotates. Here $${l.wt} = 0$ or nothing slides, so there is no Coriolis part.`, `تحقق هل الـ link ذات المجرى تدور. هنا $${l.wt} = 0$ أو لا يوجد انزلاق، لذلك لا يوجد جزء Coriolis.`),
+      has ? bi('A point sliding on a link that is turning is also swept sideways. That sideways part is perpendicular to the slot.', 'النقطة التي تنزلق على link تدور تُدفع أيضًا إلى الجانب. هذا الجزء الجانبي عمودي على المجرى.')
+        : bi('Coriolis needs both: sliding and rotation of the link that carries the slot.', 'تسارع Coriolis يحتاج الأمرين معًا: انزلاق ودوران الـ link التي تحمل المجرى.'));
     this.eq(`${this.t('cor')} = 2\\,${this.tl(o.link)}\\,${this.t('vrel')} = 2 \\times ${num(Math.abs(w))} \\times ${num(len(vr))}`, this.res('cor'));
     this.clearMech();
     this.onMech(o.num, vr, 'vrel'); if (has) this.onMech(o.num, c, 'cor');
@@ -470,10 +476,10 @@ export class Script {
       this.ask({ id: 'cor', k: 'cor', prompt: bi('Find the Coriolis acceleration.', 'أوجد تسارع Coriolis.'), tex: this.raw('cor'), val: len(c), unit: un, ang: ang(c),
         mist: [{ val: len(c) / 2, msg: bi('You forgot the factor 2.', 'نسيت المعامل 2.') }, { val: 2 * w * w * len(vr), msg: bi('$\\omega$ is not squared here.', '$\\omega$ ليست مربعة هنا.') }],
         dirMist: this.dirMist(bi(`Coriolis is rotated the wrong way. Turn $${this.raw('vrel')}$ by 90° in the sense of $${l.wt}$.`, `أدرت Coriolis بالاتجاه الخطأ. أدر $${this.raw('vrel')}$ بمقدار 90° في اتجاه $${l.wt}$.`), bi('That is along the slot. Coriolis is always perpendicular to it.', 'هذا على امتداد المجرى. Coriolis دائمًا عمودي عليه.')),
-        hint1: bi('Magnitude: two times omega times the sliding velocity. Direction: turn the sliding velocity the way the slotted link turns.', 'المقدار: ضعف omega في سرعة الانزلاق. الاتجاه: أدر سرعة الانزلاق باتجاه دوران الوصلة ذات المجرى.'), hint2: 'a^c = 2\\,\\omega\\, v_{rel}' });
+        hint1: bi('Magnitude: two times omega times the sliding velocity. Direction: turn the sliding velocity the way the slotted link turns.', 'المقدار: ضعف omega في سرعة الانزلاق. الاتجاه: أدر سرعة الانزلاق باتجاه دوران الـ link ذات المجرى.'), hint2: 'a^c = 2\\,\\omega\\, v_{rel}' });
     } else this.ask({ id: 'cor', k: 'cor', prompt: bi('How large is the Coriolis acceleration here?', 'كم يساوي تسارع Coriolis هنا؟'), choices: [
-      { label: bi('zero', 'صفر'), ok: true }, { label: bi(`$2\\,\\omega_2\\,v_{rel}$`, `$2\\,\\omega_2\\,v_{rel}$`), ok: false, msg: bi('Use the rotation of the link that carries the slot, not the crank.', 'استخدم دوران الوصلة التي تحمل المجرى وليس الكرنك.') }],
-      hint1: bi('Which link carries the slot, and does it rotate?', 'أي وصلة تحمل المجرى، وهل تدور؟'), hint2: 'a^c = 2\\,\\omega\\, v_{rel}' });
+      { label: bi('zero', 'صفر'), ok: true }, { label: bi(`$2\\,\\omega_2\\,v_{rel}$`, `$2\\,\\omega_2\\,v_{rel}$`), ok: false, msg: bi('Use the rotation of the link that carries the slot, not the crank.', 'استخدم دوران الـ link التي تحمل المجرى وليس الكرنك.') }],
+      hint1: bi('Which link carries the slot, and does it rotate?', 'أي link تحمل المجرى، وهل تدور؟'), hint2: 'a^c = 2\\,\\omega\\, v_{rel}' });
   }
 
   /* ---------- acceleration of a crank pin ---------- */
@@ -501,7 +507,7 @@ export class Script {
       hint1: bi('A point on a circle is always pulled toward the centre.', 'النقطة على دائرة تُسحب دائمًا نحو المركز.'), hint2: `a^n = \\omega^2 r` });
     if (o.al) this.ask({ id: kt, k: kt, prompt: bi(`Find the tangential acceleration of $${X}$.`, `أوجد التسارع المماسي للنقطة $${X}$.`), tex: this.raw(kt), val: len(at), unit: u.a, ang: ang(at),
       mist: [{ val: len(an), msg: bi('That is the normal part $\\omega^2 r$.', 'هذه المركبة العمودية $\\omega^2 r$.') }, ...(u.k !== 1 ? [{ val: len(at) / u.k, msg: bi(`The length is still in ${u.given}.`, `الطول ما زال بوحدة ${u.given}.`) }] : [])],
-      dirMist: this.dirMist(bi(`Opposite sense. Follow $${l.alt}$, not $${l.wt}$.`, `عكس الاتجاه. اتبع $${l.alt}$ وليس $${l.wt}$.`), bi('That is along the link. The tangential part is perpendicular to it.', 'هذا على امتداد الوصلة. المركبة المماسية عمودية عليها.')),
+      dirMist: this.dirMist(bi(`Opposite sense. Follow $${l.alt}$, not $${l.wt}$.`, `عكس الاتجاه. اتبع $${l.alt}$ وليس $${l.wt}$.`), bi('That is along the link. The tangential part is perpendicular to it.', 'هذا على امتداد الـ link. المركبة المماسية عمودية عليها.')),
       hint1: bi('The tangential part changes the speed, so it follows the angular acceleration.', 'المركبة المماسية تغيّر مقدار السرعة، لذلك تتبع التسارع الزاوي.'), hint2: `a^t = \\alpha\\, r` });
     this.pend.a.push({ k: kn, from: Z, to: an }, { k: kt, from: an, to: a, tip: o.x, res: o.al ? ka : undefined });
   }
