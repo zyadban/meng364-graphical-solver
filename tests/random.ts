@@ -12,8 +12,8 @@ function edit(d: Param, r: () => number, wild: boolean): number {
   const k = wild ? 0.2 + r() * 3 : 0.75 + r() * 0.5, v = d.def === 0 ? (r() - 0.5) * (d.max - d.min) : d.def * k * (d.sign && r() < 0.4 ? -1 : 1);
   return d.sign ? Math.sign(v) * Math.min(d.max, Math.max(d.min, Math.abs(v))) : Math.min(d.max, Math.max(d.min, v));
 }
-describe('random edits', () => {
-  for (const pb of PROBLEMS) it(`${pb.id}: 200 valid edits agree, the rest explain themselves`, () => {
+export const randomEdits = (part: number, of: number) => describe('random edits', () => {
+  for (const pb of PROBLEMS.filter((_, i) => i % of === part)) it(`${pb.id}: 200 valid edits agree, the rest explain themselves`, () => {
     const r = rng(364 + PROBLEMS.indexOf(pb)), err: Record<string, number> = {}; let ok = 0, tries = 0, worst = 0;
     while ((ok < 200 || tries < 600) && tries < 20000) {
       tries++; const p: P = defaults(pb), wild = tries % 3 === 0;

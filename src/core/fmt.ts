@@ -28,3 +28,8 @@ export function nice(x: number): number {
   const s = m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10;
   return Number((s * 10 ** e).toPrecision(3));
 }
+/** "1 N = 10 mm", or "20 N = 1 mm" when one unit would be shorter than a millimetre */
+export const scaleText = (k: number, unit: string, paper: string): string => k >= 1 ? `1${uTex(unit)} = ${num(k)}${uTex(paper)}` : `${num(1 / k)}${uTex(unit)} = 1${uTex(paper)}`;
+/** value -> paper and paper -> value, written the same way as the scale */
+export const timesK = (k: number): string => k >= 1 ? `\\times ${num(k)}` : `\\div ${num(1 / k)}`;
+export const overK = (len: string, k: number): string => k >= 1 ? `\\dfrac{${len}}{${num(k)}}` : `${len} \\times ${num(1 / k)}`;

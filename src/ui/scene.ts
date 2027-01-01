@@ -10,8 +10,8 @@ export type Shape =
   | { s: 'hit'; d: string };
 export interface Label { x: number; y: number; lines: Laid[]; w: number; h: number; c: Col; ring?: boolean }
 export interface Prim { from: number; until?: number; k?: string; c: Col; solidFrom?: number; shapes: Shape[]; solid?: Shape[]; labels: Label[]; draw?: number }
-export interface Scene { W: number; H: number; s: number; prims: Prim[]; grid?: { step: number; x0: number; y0: number; paper: number } }
-export interface SceneOpts { W: number; H: number; font?: number; px?: number; paperK?: number; paper?: string; lens?: boolean; last?: number }
+export interface Scene { W: number; H: number; s: number; prims: Prim[]; grid?: { step: number; x0: number; y0: number; paper: number }; mark?: [number, number, number, number] }
+export interface SceneOpts { mark?: [number, number, number, number]; W: number; H: number; font?: number; px?: number; paperK?: number; paper?: string; lens?: boolean; last?: number }
 
 interface Box { x: number; y: number; w: number; h: number; from: number; until: number; wt: number }
 interface Seg { a: V2; b: V2; from: number; until: number; wt: number }
@@ -106,7 +106,7 @@ export function buildScene(b: Board, o: SceneOpts): Scene {
   };
 
   /* ---- the mechanism figure ---- */
-  const tagged = new Set<number>(), LK: Record<number, Col> = { 1: 'gnd', 2: 'c2', 3: 'c3', 4: 'c4', 5: 'c5', 6: 'c6' }, lc = (n: number) => (b.cols?.[n] ?? LK[n] ?? 'gnd') as Col;
+  const tagged = new Set<number>(fig.flatMap(e => e.t === 'tag' ? [e.n] : [])), LK: Record<number, Col> = { 1: 'gnd', 2: 'c2', 3: 'c3', 4: 'c4', 5: 'c5', 6: 'c6' }, lc = (n: number) => (b.cols?.[n] ?? LK[n] ?? 'gnd') as Col;
   const tag = (p: Prim, n: number, cands: Req['cands']) => { tagged.add(n); const l = layout(String(n), fs * 0.82); label(p, [l], lc(n), 6, (w, h) => cands(w + 8, h + 6), true); };
   const order = ['axis', 'ground', 'slider', 'block', 'link', 'dim', 'angle', 'len', 'tag', 'joint', 'arrow', 'spin'];
   const late: (() => void)[] = [];
@@ -126,8 +126,8 @@ export function buildScene(b: Board, o: SceneOpts): Scene {
       const q = e.pts.map(T), d = 'M' + q.map(P).join('L') + (e.plate ? 'Z' : ''); p.c = lc(e.n);
       if (e.plate) p.shapes.push({ s: 'path', d, cls: 'plate', w: 4.5 * M }); else p.shapes.push({ s: 'path', d, cls: 'lkb', w: 6.5 * M });
       for (let i = 0; i + 1 < q.length || (e.plate && i < q.length); i++) seg(p, q[i], q[(i + 1) % q.length], 2);
-      if (b.kind === 'mech' && !tagged.has(e.n)) tag(p, e.n, e.plate ? () => [{ x: q.reduce((a, c) => a + c[0], 0) / q.length, y: q.reduce((a, c) => a + c[1], 0) / q.length, cost: 0 }, ...beside(q[0], q[1], 4)(20, 20)] : beside(q[0], q[1], 4, [0.5, 0.66, 0.34, 0.78, 0.22]));
-    } else if (e.t === 'len') { p.c = lc(e.n); label(p, [plain(e.lab, fs * 0.82)], p.c, 5, beside(T(e.a), T(e.b), 4)); }
+      if (b.kind === 'mech' && !tagged.has(e.n)) tag(p, e.n, e.plate ? () => [{ x: q.reduce((a, c) => a + c[0], 0) / q.length, y: q.reduce((a, c) => a + c[1], 0) / q.length, cost: 0 }, ...beside(q[0], q[1], 4)(20, 20)] : (w, h) => [...beside(q[0], q[1], 4, [0.5, 0.66, 0.34, 0.78, 0.22])(w, h), ...around([(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2], 26)(w, h).map(z => ({ ...z, cost: z.cost + 16 }))]);
+    } else if (e.t === 'len') { p.c = lc(e.n); label(p, [plain(e.lab, fs * 0.82)], p.c, 5, beside(T(e.a), T(e.b), 4, [0.5, 0.38, 0.62, 0.26, 0.74, 0.14, 0.86])); }
     else if (e.t === 'dim') {
       const a = T(e.a), c = T(e.b), u = un(ad(c, a, -1)), off = (e.off ?? 0) * 24 * M, n: V2 = [u[1], -u[0]], A = ad(a, n, off), C = ad(c, n, off), L = ln(ad(c, a, -1)); p.c = 'aux';
       if (L < 1) continue;
@@ -174,7 +174,7 @@ export function buildScene(b: Board, o: SceneOpts): Scene {
       const a = T(e.a), c = T(e.b), L = ln(ad(c, a, -1)); p.solidFrom = e.solidFrom;
       const w = e.thin ? 1.5 : 3.1 * M; p.shapes = arrow(p, a, c, w, e.dash ? (e.thin ? '7 5' : '8 5') : undefined, !!e.thin);
       if (e.dash && e.solidFrom !== undefined) p.solid = p.shapes.map(x => x.s === 'path' ? { ...x, dash: undefined } : x);
-      if (e.lab) { const lines = [layout(e.lab, fs)]; if (e.L && scale && o.lens !== false) lines.push(plain(`${num(Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]) * K)} ${unit}`, fs * 0.72)); label(p, lines, e.c, e.thin ? 4 : 2, L > 14 ? beside(a, c) : around([(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], 8)); }
+      if (e.lab) { const lines = [layout(e.lab, fs)]; if (e.L && scale && o.lens !== false) lines.push(plain(`${num(Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]) * K)} ${unit}`, fs * 0.72)); label(p, lines, e.c, e.thin ? 4 : 2, L > 14 ? (w, h) => [...beside(a, c)(w, h), ...around([(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], 22)(w, h).map(z => ({ ...z, cost: z.cost + 14 }))] : around([(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], 8)); }
     } else if (e.t === 'line') {
       const u = D(e.u), r = clip(T(e.p), u, W, H); if (!r) continue;
       p.shapes.push({ s: 'path', d: `M${P(r[0])}L${P(r[1])}`, cls: 'con', w: 1.3, dash: '9 4 2 4' }); seg(p, r[0], r[1], 0.45);
@@ -196,6 +196,10 @@ export function buildScene(b: Board, o: SceneOpts): Scene {
   }
   late.forEach(g => g());
 
+  /* ---- the part that the close-up panel shows ---- */
+  let mark: Scene['mark'];
+  if (o.mark) { const a = T([o.mark[0], o.mark[3]]), c = T([o.mark[2], o.mark[1]]); mark = [a[0] - 9, a[1] - 9, c[0] - a[0] + 18, c[1] - a[1] + 18]; }
+
   /* ---- labels: cheapest free place, most important first ---- */
   const meetsLife = (a: { from: number; until: number }, c: { from: number; until: number }) => a.from < c.until && c.from < a.until;
   reqs.sort((a, c) => a.pr - c.pr);
@@ -216,5 +220,18 @@ export function buildScene(b: Board, o: SceneOpts): Scene {
   /* ---- squared paper: one square is a round number of paper units ---- */
   let grid: Scene['grid'];
   if (scale && paperPx > 0) { const paper = o.px ? (unit === 'mm' ? 10 : 1) : nice(34 / paperPx), o0 = T([0, 0]), step = paper * paperPx; if (step > 12) grid = { step, x0: ((o0[0] % step) + step) % step, y0: ((o0[1] % step) + step) % step, paper }; }
-  return { W, H, s, prims, grid };
+  return { W, H, s, prims, grid, mark };
+}
+
+/** Several very short vectors next to very long ones (3.15): the same corner again as its own board, enlarged. */
+export function closeUp(b: Board): { board: Board; of: [number, number, number, number] } | null {
+  if (!b.scale) return null;
+  const vs = b.els.flatMap(e => e.t === 'vec' ? [{ a: e.a, b: e.b, L: ln(ad(e.b, e.a, -1)) }] : []); type Vs = typeof vs; if (vs.length < 5) return null;
+  const bound = (l: Vs) => { const q = l.flatMap(v => [v.a, v.b]); return [Math.min(...q.map(p => p[0])), Math.min(...q.map(p => p[1])), Math.max(...q.map(p => p[0])), Math.max(...q.map(p => p[1]))] as [number, number, number, number]; };
+  const A = bound(vs), E = Math.max(A[2] - A[0], A[3] - A[1]), max = Math.max(...vs.map(v => v.L)), ok = (r: number[]) => Math.max(r[2] - r[0], r[3] - r[1]) < 0.3 * E;
+  let set = vs.filter(v => v.L > 1e-9 * max && v.L < 0.09 * E && v.L < 0.15 * max); if (set.length < 3 || !ok(bound(set))) return null;
+  for (let more = true; more;) { more = false; const r = bound(set), m = 0.02 * E; for (const v of vs) if (!set.includes(v) && [v.a, v.b].some(p => p[0] > r[0] - m && p[0] < r[2] + m && p[1] > r[1] - m && p[1] < r[3] + m) && ok(bound([...set, v]))) { set = [...set, v]; more = true; break; } }
+  const r = bound(set), m = 1e-6 * E, inR = (p: V2) => p[0] >= r[0] - m && p[0] <= r[2] + m && p[1] >= r[1] - m && p[1] <= r[3] + m;
+  const els = b.els.flatMap((e): El[] => e.t === 'vec' ? (inR(e.a) && inR(e.b) ? [e] : []) : e.t === 'pt' || e.t === 'right' || e.t === 'line' ? (inR(e.p) ? [e] : []) : e.t === 'tri' ? (e.pts.every(inR) ? [e] : []) : []);
+  return { board: { ...b, id: b.id + '+', title: { en: 'Close-up of the small vectors', ar: 'تكبير المتجهات القصيرة' }, els }, of: r };
 }

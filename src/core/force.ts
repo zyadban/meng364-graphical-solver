@@ -1,7 +1,7 @@
 // Graphical force analysis: free bodies, lines of action, force polygons closed by intersection, moment arms.
 import { V2, add, sub, mul, neg, cross, dot, perp, unit, len, ang, meet, dist, lerp } from './vec';
 import { Bi, bi, ConfigError } from './geom';
-import { num, uTex, spinWord } from './fmt';
+import { num, uTex, spinWord, overK, timesK } from './fmt';
 import { Script, MIN_SIN } from './script';
 import type { Col, FigEl, Scale } from './types';
 
@@ -12,6 +12,7 @@ const near = (a: V2, b: V2) => dist(a, b) < 1e-9 * (1 + len(a));
 
 export class ForceScript extends Script {
   private fsc: Scale | null = null;
+  private pairs: { link: number; i: number; j: number; sfx: string }[] = [];
   /** a body is a link, or a single joint treated as a free body */
   ln(link: number): Bi { const j = this.cfg.links[link]?.joint; return j ? bi(`joint $${j}$`, `المفصل $${j}$`) : bi(`link ${link}`, `الـ link ${link}`); }
   F(k: string): V2 { const q = this.q[k + this.sfx]; if (!q?.vec) throw new Error('no force ' + k); return q.vec; }
@@ -47,7 +48,7 @@ export class ForceScript extends Script {
   private centre(link: number): V2 { const b = this.boards[this.fbd(link)], p = b.figure!.flatMap(e => e.t === 'link' ? e.pts : 'p' in e ? [e.p] : []); return p.length ? mul(p.reduce(add, Z), 1 / p.length) : Z; }
   drawF(link: number, k: string, at: V2, o: { dash?: boolean; both?: boolean; u?: V2; m?: number } = {}) {
     const v = o.u ?? this.q[k].vec!; if (len(v) < 1e-12) return;
-    const c = this.centre(link), u = unit(v);
+    const c = this.centre(link), u = unit(v); this.clear(this.fbd(link), e => e.t === 'mvec' && e.k === k);
     this.el(this.fbd(link), { t: 'mvec', p: at, u, m: o.m ?? 1, lab: this.raw(k), c: this.col(k), k, dash: o.dash, both: o.both, head: !o.both && dot(sub(c, at), u) > 1e-9 * len(sub(c, at)) });
   }
   private lineF(link: number, p: V2, u: V2, c: Col, lab?: string) { this.el(this.fbd(link), { t: 'line', p, u: unit(u), c, lab }); }
@@ -55,7 +56,7 @@ export class ForceScript extends Script {
   /** a link with two pins and nothing else on it */
   twoForce(o: { link: number; a: string; b: string; i: number; j: number }) {
     const [a, b] = [this.pn(o.a), this.pn(o.b)], A = this.pt(o.a), B = this.pt(o.b), id = this.fbd(o.link), u = unit(sub(B, A));
-    this.symF(o.i, o.link); this.symF(o.j, o.link);
+    this.symF(o.i, o.link); this.symF(o.j, o.link); this.pairs.push({ link: o.link, i: o.i, j: o.j, sfx: this.sfx });
     this.step('static', ['mech', id], bi(`Link ${o.link} is a two-force member`, `الـ link ${o.link} عنصر ذو قوتين`),
       bi(`Separate link ${o.link}. Draw one line through its two pins $${a}$ and $${b}$.`, `افصل الـ link ${o.link}. ارسم خطًا واحدًا يمر بالمفصلين $${a}$ و $${b}$.`),
       bi('Only two forces act on it. They balance only if they are equal, opposite and on the same line.', 'تؤثر عليها قوتان فقط، ولا تتزنان إلا إذا كانتا متساويتين ومتعاكستين وعلى خط واحد.'));
@@ -88,7 +89,7 @@ export class ForceScript extends Script {
     this.eq(`${known.map(k => this.t(k, true)).join(' + ')} + ${this.t(f1.k, true)} + ${this.t(f2.k, true)} = 0`);
     this.eq(this.scaleTex(sc), undefined, 'scale');
     let p = Z;
-    known.forEach((k, i) => { const e = add(p, vs[i]); if (len(vs[i]) > 0) { this.el(id, { t: 'vec', a: p, b: e, lab: this.raw(k), L: this.drawn(sc, len(vs[i])), c: this.col(k), k }); this.eq(`${this.t(k)}: \\; ${num(len(vs[i]))} \\times ${num(sc.k)} = ${num(len(vs[i]) * sc.k)}${uTex(sc.paper)}`); } p = e; });
+    known.forEach((k, i) => { const e = add(p, vs[i]); if (len(vs[i]) > 0) { this.el(id, { t: 'vec', a: p, b: e, lab: this.raw(k), L: this.drawn(sc, len(vs[i])), c: this.col(k), k }); this.eq(`${this.t(k)}: \\; ${num(len(vs[i]))} ${timesK(sc.k)} = ${num(len(vs[i]) * sc.k)}${uTex(sc.paper)}`); } p = e; });
     this.el(id, { t: 'line', p: tot, u: u1, c: this.col(f1.k), lab: f1.d.lab, k: f1.k });
     this.el(id, { t: 'line', p: Z, u: u2, c: this.col(f2.k), lab: f2.d.lab, k: f2.k });
     this.step('force', ['mech', fb, id], bi(`Close the polygon and measure`, 'أغلق المضلع وقِس'),
@@ -100,11 +101,11 @@ export class ForceScript extends Script {
       this.reg(k, 'vec', v, un);
       const mm = /^F(\d)(\d)/.exec(k); if (mm) this.setF(+mm[1], +mm[2], v);
       this.el(id, { t: 'vec', a, b: add(a, v), lab: this.raw(k), L: this.drawn(sc, m), c: this.col(k), k, dash: true, solidFrom: this.cur.i + 1 });
-      this.eq(`${this.t(k)} = \\dfrac{${num(m * sc.k)}${uTex(sc.paper)}}{${num(sc.k)}}`, this.res(k));
+      this.eq(`${this.t(k)} = ${overK(`${num(m * sc.k)}${uTex(sc.paper)}`, sc.k)}`, this.res(k));
       if (m > 1e-9 * mag) this.ask({ id: k, k, prompt: bi(`The ruler reads ${num(m * sc.k)} ${sc.paper}. Find $${this.raw(k)}$.`, `قراءة المسطرة ${num(m * sc.k)} ${sc.paper}. أوجد $${this.raw(k)}$.`), tex: this.raw(k), val: m, unit: un, ang: ang(v),
         mist: sc.k === 1 ? [] : [{ val: m * sc.k, msg: bi('That is the length on paper. Divide it by the scale.', 'هذا هو الطول على الورق. اقسمه على المقياس.') }],
         dirMist: this.dirMist(bi('Opposite sense. With that arrow the polygon does not close: two arrowheads would meet.', 'عكس الاتجاه. بهذا السهم لا يُغلق المضلع لأن رأسي سهمين سيلتقيان.'), bi('That direction is not along the line of action you drew.', 'هذا الاتجاه ليس على خط العمل الذي رسمته.')),
-        hint1: bi('Follow the arrows around the polygon, starting with the known force.', 'اتبع الأسهم حول المضلع بدءًا من القوة المعلومة.'), hint2: `${this.raw(k)} = \\dfrac{\\text{length}}{${num(sc.k)}}` });
+        hint1: bi('Follow the arrows around the polygon, starting with the known force.', 'اتبع الأسهم حول المضلع بدءًا من القوة المعلومة.'), hint2: `${this.raw(k)} = ${overK('\\text{length}', sc.k)}` });
     }
     return { F1, F2 };
   }
@@ -209,7 +210,7 @@ export class ForceScript extends Script {
     this.eq(`${this.t(k, true)} = ${ks.map(x => this.t(x, true)).join(' + ')}`); this.eq(this.scaleTex(sc), undefined, 'scale');
     let p = Z; ks.forEach((x, i) => { const e = add(p, vs[i]); this.el(id, { t: 'vec', a: p, b: e, lab: this.raw(x), L: this.drawn(sc, len(vs[i])), c: this.col(x), k: x }); this.drawF(o.link, x, this.pt(o.at)); p = e; });
     this.el(id, { t: 'vec', a: Z, b: tot, lab: this.raw(k), L: this.drawn(sc, len(tot)), c: this.col(k), k, dash: true, solidFrom: this.cur.i + 1 });
-    this.eq(`${this.t(k)} = \\dfrac{${num(len(tot) * sc.k)}${uTex(sc.paper)}}{${num(sc.k)}}`, this.res(k));
+    this.eq(`${this.t(k)} = ${overK(`${num(len(tot) * sc.k)}${uTex(sc.paper)}`, sc.k)}`, this.res(k));
     if (len(tot) > 1e-9 * mag) this.ask({ id: k, k, prompt: bi(`The ruler reads ${num(len(tot) * sc.k)} ${sc.paper}. Find $${this.raw(k)}$.`, `قراءة المسطرة ${num(len(tot) * sc.k)} ${sc.paper}. أوجد $${this.raw(k)}$.`), tex: this.raw(k), val: len(tot), unit: un, ang: ang(tot),
       mist: [{ val: vs.reduce((s, v) => s + len(v), 0), msg: bi('You added the sizes. Forces add as vectors.', 'جمعت المقادير. القوى تُجمع كمتجهات.') }],
       dirMist: this.dirMist(bi('Opposite sense. A resultant goes from the start of the chain to its end.', 'عكس الاتجاه. المحصلة تتجه من بداية السلسلة إلى نهايتها.'), bi('The resultant closes the chain of the two forces.', 'المحصلة تغلق سلسلة القوتين.')), hint1: bi('Draw one force, then the second from its head.', 'ارسم قوة ثم الثانية من رأسها.'), hint2: '\\vec F = \\vec F_a + \\vec F_b' });
@@ -222,6 +223,8 @@ export class ForceScript extends Script {
     const ks = o.keys.map(k => this.f(k)), v0 = this.q[ks[0]].vec!;
     this.eq(ks.map((k, i) => (i && dot(this.q[k].vec!, v0) < 0 ? '-' : '') + this.t(k, true)).join(' = '));
     for (const k of ks.slice(1)) this.eq(`${this.t(k)}`, this.res(k));
+    /* each force at the pin where it acts, on the body that feels it */
+    for (const k of ks) { const m = /^F(\d)(\d)/.exec(k); if (!m || !o.links.includes(+m[2])) continue; const opp = this.f(`F${m[2]}${m[1]}`); let at: V2 | undefined; for (const b of Object.values(this.boards)) if (b.kind === 'fbd') for (const e of b.els) if (e.t === 'mvec' && (e.k === k || e.k === opp)) at = e.p; if (at) this.drawF(+m[2], k, at); }
     const last = ks[ks.length - 1], v = this.q[last].vec!;
     if (len(v) > 0) this.ask({ id: 'pass' + last, k: last, prompt: bi(`Which way does $${this.raw(last)}$ point?`, `إلى أين تتجه $${this.raw(last)}$؟`), ang: ang(v),
       dirMist: this.dirMist(bi('Action and reaction are swapped. Read the two numbers: first the link that pushes, then the link that is pushed.', 'تبدّل الفعل ورد الفعل. اقرأ الرقمين: الأول الـ link المؤثِّرة والثاني الـ link المتأثرة.'), bi('The force stays on the same line of action.', 'القوة تبقى على خط العمل نفسه.')),
@@ -230,6 +233,15 @@ export class ForceScript extends Script {
   /** set the pin forces at the two ends of a two-force link from one of them (F on `link` at the `from` end) */
   through(link: number, i: number, j: number) { this.setF(j, link, neg(this.q[this.f(`F${i}${link}`)].vec!)); }
 
+  /** at the end every two-way arrow on a two-force link gets its real sense */
+  private settle() {
+    for (const p of this.pairs) {
+      if (p.sfx !== this.sfx) continue;
+      const ka = this.f(`F${p.i}${p.link}`), kb = this.f(`F${p.j}${p.link}`), va = this.q[ka]?.vec, vb = this.q[kb]?.vec;
+      if (!va && vb) this.reg(ka, 'vec', neg(vb), this.cfg.units.F); if (va && !vb) this.reg(kb, 'vec', neg(va), this.cfg.units.F);
+      for (const k of [ka, kb]) { const e = this.boards[this.fbd(p.link)].els.filter(x => x.t === 'mvec' && x.k === k).pop(); if (e && e.t === 'mvec' && e.both && this.q[k]?.vec) this.drawF(p.link, k, e.p); }
+    }
+  }
   /** crank: two equal forces form a couple, the applied torque balances it */
   torque(o: { link: number; f: string; at: string; atP?: V2; o: string; T: string; tex: string; ground: string; known?: boolean }) {
     const fb = this.fbd(o.link), A = o.atP ?? this.pt(o.at), O = this.pt(o.o), k = this.f(o.f), F = this.q[k].vec!, r = sub(A, O), M = cross(r, F), m = len(F), u = this.cfg.units, l = this.lk(o.link);
@@ -242,6 +254,7 @@ export class ForceScript extends Script {
     this.step('result', ['mech', fb], bi(`Torque on link ${o.link}`, `العزم على الـ link ${o.link}`),
       bi(`Draw $${this.raw(k)}$ at $${a}$ and the equal, opposite $${this.raw(g)}$ at $${oo}$. Measure the distance $d$ between the two lines.`, `ارسم $${this.raw(k)}$ عند $${a}$ و $${this.raw(g)}$ المساوية والمعاكسة عند $${oo}$. قِس المسافة $d$ بين الخطين.`),
       bi(`The two forces turn the link ${spinWord(M).en}. The outside torque must turn it the other way, so $T = -M$.`, `القوتان تديران الـ link ${spinWord(M).ar}. العزم الخارجي يجب أن يديرها بالعكس، لذلك $T = -M$.`));
+    this.settle();
     this.eq(`${this.t(g, true)} = -${this.t(k, true)}`, this.res(g));
     this.eq(`${this.t(dk)}\\;\\text{(measured)}`, this.res(dk));
     this.eq(`${this.t(Mk)} = ${this.t(k)} \\times ${this.t(dk)} = ${num(m)} \\times ${num(d)}${u.kT !== 1 ? ` \\times ${num(u.kT)}` : ''}`, this.res(Mk));
@@ -257,7 +270,7 @@ export class ForceScript extends Script {
       mist: [{ val: m * len(r) * u.kT, msg: bi(`You used the link length. The arm is the perpendicular distance $d$ between the two lines.`, 'استخدمت طول الـ link. الذراع هو المسافة العمودية $d$ بين الخطين.') },
         ...(u.kT !== 1 ? [{ val: m * d, msg: bi(`Check the units: the answer is asked in $${uTex(u.T)}$.`, `تحقق من الوحدات: المطلوب بوحدة $${uTex(u.T)}$.`) }] : [])],
       dirMist: [{ off: 180, msg: bi('That is $M$, the turning effect of the forces. The torque you apply is opposite: $T = -M$.', 'هذا هو $M$ أي تأثير القوى. العزم الذي نطبقه معاكس له: $T = -M$.') }],
-      hint1: bi('First see which way the two forces turn the link. Then reverse it.', 'انظر أولًا كيف تدير القوتان الوصلة، ثم اعكس الاتجاه.'), hint2: 'M = F\\,d, \\qquad T = -M' });
+      hint1: bi('First see which way the two forces turn the link. Then reverse it.', 'انظر أولًا كيف تدير القوتان الـ link، ثم اعكس الاتجاه.'), hint2: 'M = F\\,d, \\qquad T = -M' });
   }
 
   /** the torque is given, the force on the crank pin has a known line */

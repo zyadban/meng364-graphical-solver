@@ -13,11 +13,9 @@ import { resetMeasure } from './mathtext';
 import kau from '../assets/kau_logo.png';
 import eng from '../assets/engineering_logo.png';
 
-/** problems whose screens were compared with their slide page */
-export const READY = new Set(['3.10']);
 type Mode = 'solution' | 'tryit' | 'report';
 const store = { get(k: string) { try { return localStorage.getItem('meng364.' + k); } catch { return null; } }, set(k: string, v: string) { try { localStorage.setItem('meng364.' + k, v); } catch { /* the tool works without it */ } } };
-const fromHash = (): string => { const m = /^#?([34]\.\d+)/.exec(location.hash.replace(/^#/, '')); return m && byId(m[1]) && READY.has(m[1]) ? m[1] : '3.10'; };
+const fromHash = (): string => { const m = /^#?([34]\.\d+)/.exec(location.hash.replace(/^#/, '')); return m && byId(m[1]) ? m[1] : '3.10'; };
 
 function Field({ d, v, bad, set }: { d: Param; v: number; bad: boolean; set: (v: number) => void }) {
   const { lang } = useUi(), mag = d.sign ? Math.abs(v) : v, [txt, setTxt] = useState(num2(mag)), mine = useRef(false);
@@ -37,7 +35,7 @@ function Data({ pb, p, setP, bad, close }: { pb: Problem; p: P; setP: (p: P) => 
 }
 function Picker({ cur, pick, close }: { cur: string; pick: (id: string) => void; close: () => void }) {
   const t = useT();
-  return <div class="sheet" role="dialog" aria-label={t('problems')}>{([3, 4] as const).map(ch => <section key={ch}><h2>{t(ch === 3 ? 'ch3' : 'ch4')}</h2><div class="list">{PROBLEMS.filter(x => x.ch === ch).map(x => { const ok = READY.has(x.id); return <button key={x.id} disabled={!ok} aria-current={x.id === cur} onClick={() => { pick(x.id); close(); }}><b dir="ltr">{x.id}</b><span><Rich t={x.title} /><small><Rich t={x.topic} />{ok ? '' : ` (${t('soon')})`}</small></span></button>; })}</div></section>)}</div>;
+  return <div class="sheet" role="dialog" aria-label={t('problems')}>{([3, 4] as const).map(ch => <section key={ch}><h2>{t(ch === 3 ? 'ch3' : 'ch4')}</h2><div class="list">{PROBLEMS.filter(x => x.ch === ch).map(x => { return <button key={x.id} aria-current={x.id === cur} onClick={() => { pick(x.id); close(); }}><b dir="ltr">{x.id}</b><span><Rich t={x.title} /><small><Rich t={x.topic} /></small></span></button>; })}</div></section>)}</div>;
 }
 
 export function App() {

@@ -1,0 +1,10 @@
+// one picture per problem (chosen step) in contact sheets: node over.mjs <out> <name> <first|last|N%> <ids> [lang] [w h cols]
+import puppeteer from 'puppeteer-core'; import { resolve } from 'node:path'; import { pathToFileURL } from 'node:url';
+const [out, name, which, ids, lang = 'en', w = '1240', h = '760', cols = '3'] = process.argv.slice(2);
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 20000 }), nap = ms => new Promise(r => setTimeout(r, ms)), shots = [];
+try { const pg = await b.newPage(); await pg.setViewport({ width: +w, height: +h }); await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  for (const id of ids.split(',')) { await pg.goto('about:blank'); await pg.goto(pathToFileURL(resolve('dist/index.html')).href + '#' + id); await nap(150); if (lang === 'ar' && await pg.evaluate(() => document.documentElement.dir !== 'rtl')) await pg.click('.lang');
+    await pg.evaluate(w => { const d = document.querySelectorAll('.dots button'), n = d.length; d[w === 'first' ? 0 : w === 'last' ? n - 1 : Math.round((n - 1) * parseFloat(w) / 100)].click(); for (const c of ['.top', '.bar', '.foot']) document.querySelector(c).style.display = 'none'; }, which);
+    await pg.addStyleTag({ content: '.work{height:calc(100vh - 120px)!important}.final{display:none}.stage{padding:8px!important}' }); await nap(80); shots.push([id, await pg.screenshot({ encoding: 'base64' })]); }
+  const p2 = await b.newPage(); await p2.setViewport({ width: 1560, height: 100 }); await p2.setContent(`<body style="margin:0;display:grid;grid-template-columns:repeat(${cols},1fr);gap:3px;background:#000;font:bold 15px sans-serif">${shots.map(s => `<div style="position:relative"><b style="position:absolute;right:2px;bottom:4px;background:#ff0;padding:2px 6px">${s[0]}</b><img style="width:100%;display:block" src="data:image/png;base64,${s[1]}"></div>`).join('')}`); await nap(80); await p2.screenshot({ path: `${out}/${name}.png`, fullPage: true });
+} finally { await b.close(); } console.log(name, shots.length);

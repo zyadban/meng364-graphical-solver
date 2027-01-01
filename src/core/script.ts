@@ -2,7 +2,7 @@
 // and records every stroke as a teaching step. Problems call these building blocks in the doctor's order.
 import { V2, add, sub, mul, neg, cross, perp, unit, len, ang, meet, lerp, dist, rot } from './vec';
 import { Bi, bi, circles, ConfigError } from './geom';
-import { num, uTex, nice, spinWord } from './fmt';
+import { num, uTex, nice, spinWord, overK, timesK, scaleText } from './fmt';
 import type { Ask, Board, Col, ElIn, Eq, Figure, Geo, LinkDef, Mist, P, Phase, Qty, Res, Scale, ScaleRef, Step, Units } from './types';
 
 export interface ScriptCfg {
@@ -83,7 +83,9 @@ export class Script {
   }
   step(phase: Phase, boards: string[], title: Bi, act: Bi, why: Bi | null = null): Step {
     this.cur = { i: this.steps.length, phase, title, act, why, eqs: [], boards, asks: [], keys: [], caseName: this.caseName || undefined, extra: this.extra || undefined };
-    this.steps.push(this.cur);
+    const prev = this.steps[this.steps.length - 1]; this.steps.push(this.cur);
+    /* arrows of the motion part, or of another load case, would only confuse the force part */
+    const mot = (p: Phase) => p === 'vel' || p === 'acc' || p === 'cor'; if (prev && this.boards.mech && ((mot(prev.phase) && !mot(phase)) || prev.caseName !== this.cur.caseName)) this.clearMech();
     return this.cur;
   }
   eq(tex: string, res?: Res, kind?: Eq['kind']) { this.cur.eqs.push({ tex, res, kind }); if (res?.k) this.cur.keys.push(res.k); }
@@ -99,7 +101,7 @@ export class Script {
     const d = mag * r.k;
     return { k: d >= r.L0 / 4 && d <= r.L0 * 4 ? r.k : nice(r.L0 / mag), paper: r.paper, unit };
   }
-  scaleTex(s: Scale) { return s.k >= 1 || s.k >= 0.1 ? `1${uTex(s.unit)} = ${num(s.k)}${uTex(s.paper)}` : `${num(1 / s.k)}${uTex(s.unit)} = 1${uTex(s.paper)}`; }
+  scaleTex(s: Scale) { return scaleText(s.k, s.unit, s.paper); }
   drawn(s: Scale, mag: number) { return `${num(mag * s.k)} ${s.paper}`; }
   spinHow(base: string, x: string, s: number): Bi {
     const w = spinWord(s), b = this.pn(base), X = this.pn(x);
@@ -199,7 +201,7 @@ export class Script {
     this.el(id, { t: 'pt', p: Z, lab: this.poleName, c: 'gnd', pole: true });
     for (const x of list) {
       const m = dist(x.from, x.to);
-      this.eq(`${this.t(x.k)}: \\; ${num(m)} \\times ${num(b.scale.k)} = ${num(m * b.scale.k)}${uTex(b.scale.paper)}`);
+      this.eq(`${this.t(x.k)}: \\; ${num(m)} ${timesK(b.scale.k)} = ${num(m * b.scale.k)}${uTex(b.scale.paper)}`);
       this.el(id, { t: 'vec', a: x.from, b: x.to, lab: this.raw(x.k), L: this.drawn(b.scale, m), c: this.col(x.k), k: x.k });
     }
     for (const x of this.pend[ph]) {
@@ -209,7 +211,7 @@ export class Script {
     const m0 = dist(first.from, first.to), sc = b.scale;
     this.ask({ id: id + '-scale', k: first.k, prompt: bi(`With the scale $${this.scaleTex(sc)}$, how long do you draw $${this.raw(first.k)}$?`, `بمقياس الرسم $${this.scaleTex(sc)}$، كم طول $${this.raw(first.k)}$ على الورق؟`), tex: '\\text{length}', val: m0 * sc.k, unit: sc.paper,
       mist: sc.k === 1 ? [] : [{ val: m0 / sc.k, msg: bi('You divided by the scale. Going from the real value to the paper, multiply.', 'قسمت على المقياس. من القيمة الحقيقية إلى الورق نضرب.') }, { val: m0, msg: bi('That is the real value, not the length on paper.', 'هذه القيمة الحقيقية وليست الطول على الورق.') }],
-      hint1: bi('The scale says how many ' + sc.paper + ' stand for one unit.', `المقياس يخبرك كم ${sc.paper} تمثل الوحدة الواحدة.`), hint2: `\\text{length} = ${this.raw(first.k)} \\times ${num(sc.k)}` });
+      hint1: bi('The scale says how many ' + sc.paper + ' stand for one unit.', `المقياس يخبرك كم ${sc.paper} تمثل الوحدة الواحدة.`), hint2: `\\text{length} = ${this.raw(first.k)} ${timesK(sc.k)}` });
     this.pend[ph] = [];
   }
   private tipPoint(id: string, x: string, p: V2, c: Col) { this.el(id, { t: 'pt', p, lab: this.pn(x), c }); }
@@ -231,7 +233,7 @@ export class Script {
     }
     if (b.t === 'guide') {
       const k = L + X; this.def(k, `${L}_{${N(X)}}`, 'gnd');
-      return { b, s: Z, s0: Z, u: unit(b.u), k, rev: false, pre: [], lab: `\\text{${b.word.en}}`, c: 'gnd' as Col, how: bi(`${b.word.en}, along the guide of $${N(X)}$`, `${b.word.ar} على امتداد مجرى $${N(X)}$`) };
+      return { b, s: Z, s0: Z, u: unit(b.u), k, rev: false, pre: [], lab: `\\text{${b.word.en}}`, c: 'gnd' as Col, how: b.word.en.startsWith('along') ? b.word : bi(`${b.word.en}, along the guide of $${N(X)}$`, `${b.word.ar} على امتداد مجرى $${N(X)}$`) };
     }
     const from = b.t === 'slotFrom', other = from ? b.base : b.known, k = ph === 'v' ? 'vrel' : 'arel', l = this.lk(b.link);
     const rel = from ? `${N(X)}/${N(other)}` : `${N(other)}/${N(X)}`;
@@ -264,6 +266,7 @@ export class Script {
       this.step(phase, ['mech', ...(this.boards.vel ? ['vel'] : [])], bi(`Two equations for $${N}$`, `معادلتان للنقطة $${N}$`),
         bi(`Write the velocity of $${N}$ in two ways. In each one only the length is unknown, the direction is known.`, `اكتب سرعة $${N}$ بطريقتين. في كل طريقة الاتجاه معلوم والطول فقط مجهول.`),
         this.whyDirs(X, A, B));
+      const keep = [A, B].map(z => 'v' + (z.b.t === 'slotTo' ? z.b.known : z.b.t === 'guide' ? '' : z.b.base)); this.clear('mech', e => (e.t === 'spin' && e.from !== 0) || ((e.t === 'mvec' || e.t === 'right') && !keep.includes(e.k ?? keep[0])));
       for (const z of [A, B]) { this.eq(this.vecEq(ph, X, z)); this.eq(`\\text{direction: } ${this.t(z.k)} ${z.b.t === 'guide' ? '\\;' : ''}${z.b.t === 'guide' ? `\\text{is ${z.b.word.en}}` : z.lab}`, undefined, 'find'); }
       for (const z of [A, B]) this.onMech(z.b.t === 'slotTo' ? z.b.known : X, z.u, z.k, { both: true, dash: true });
       for (const z of [A, B]) this.askDir(z, X);
@@ -303,7 +306,7 @@ export class Script {
       for (const z of pre) for (const x of z.pre) {
         const m = len(x.v); if (!m) continue;
         const a = z.rev ? z.s : z.s0, e = z.rev ? z.s0 : z.s;
-        this.eq(`${this.t(x.k)}: \\; ${num(m)} \\times ${num(sc.k)} = ${num(m * sc.k)}${uTex(sc.paper)}`);
+        this.eq(`${this.t(x.k)}: \\; ${num(m)} ${timesK(sc.k)} = ${num(m * sc.k)}${uTex(sc.paper)}`);
         this.el(id, { t: 'vec', a, b: e, lab: this.raw(x.k), L: this.drawn(sc, m), c: this.col(x.k), k: x.k });
       }
     }
@@ -333,12 +336,12 @@ export class Script {
       const a = z.rev ? P : z.s, e = z.rev ? z.s : P, v = sub(e, a), m = len(v);
       this.reg(z.k, 'vec', v, un);
       this.el(id, { t: 'vec', a, b: e, lab: this.raw(z.k), L: this.drawn(sc, m), c: z.c, k: z.k, dash: true, solidFrom: this.cur.i + 1 });
-      this.eq(`${this.t(z.k)} = \\dfrac{${num(m * sc.k)}${uTex(sc.paper)}}{${num(sc.k)}}`, this.res(z.k));
+      this.eq(`${this.t(z.k)} = ${overK(`${num(m * sc.k)}${uTex(sc.paper)}`, sc.k)}`, this.res(z.k));
       this.onMech(z.b.t === 'slotTo' ? z.b.known : X, v, z.k, { dash: true });
       if (m > 0) this.ask({ id: z.k, k: z.k, prompt: bi(`The ruler reads ${num(m * sc.k)} ${sc.paper}. Find $${this.raw(z.k)}$.`, `قراءة المسطرة ${num(m * sc.k)} ${sc.paper}. أوجد $${this.raw(z.k)}$.`), tex: this.raw(z.k), val: m, unit: un, ang: ang(v),
         mist: sc.k === 1 ? [] : [{ val: m * sc.k, msg: bi('That is the length on paper. Divide it by the scale.', 'هذا هو الطول على الورق. اقسمه على المقياس.') }, { val: m * sc.k * sc.k, msg: bi('You multiplied by the scale. From paper to the real value, divide.', 'ضربت في المقياس. من الورق إلى القيمة الحقيقية نقسم.') }],
         dirMist: this.dirMist(bi('Opposite sense. The arrow starts at the known point and ends at the crossing.', 'عكس الاتجاه. السهم يبدأ من النقطة المعلومة وينتهي عند التقاطع.'), bi('That direction is not on the construction line you drew.', 'هذا الاتجاه ليس على خط الإنشاء الذي رسمته.')),
-        hint1: bi('The scale was multiplied when you drew, so now go back.', 'ضربنا في المقياس عند الرسم، والآن نعود بالعكس.'), hint2: `${this.raw(z.k)} = \\dfrac{\\text{length}}{${num(sc.k)}}` });
+        hint1: bi('The scale was multiplied when you drew, so now go back.', 'ضربنا في المقياس عند الرسم، والآن نعود بالعكس.'), hint2: `${this.raw(z.k)} = ${overK('\\text{length}', sc.k)}` });
     }
     for (const z of [A, B]) if (vel && z.b.t === 'rel' && this.isFixed(z.b.base)) { this.eq(`v_{${N}} = ${this.t(z.k)} \\quad (v_{${this.pn(z.b.base)}} = 0)`); this.q[z.k].tex = `v_{${N}} = ${this.raw(z.k)}`; }
     const kx = (vel ? 'v' : 'a') + X;
@@ -346,7 +349,7 @@ export class Script {
       this.def(kx, `${ph}_{${N}}`, vel ? 'gnd' : (A.b.t === 'rel' && this.isFixed(A.b.base) ? A.c : B.c));
       this.reg(kx, 'vec', P, un);
       if (!vel) {
-        this.eq(`${this.t(kx)} = \\dfrac{${num(len(P) * sc.k)}${uTex(sc.paper)}}{${num(sc.k)}}`, this.res(kx));
+        this.eq(`${this.t(kx)} = ${overK(`${num(len(P) * sc.k)}${uTex(sc.paper)}`, sc.k)}`, this.res(kx));
         this.el(id, { t: 'vec', a: Z, b: P, lab: this.raw(kx), L: this.drawn(sc, len(P)), c: this.col(kx), k: kx, thin: true, dash: true });
       }
     }
@@ -425,14 +428,14 @@ export class Script {
       straight ? bi(`Place $${nx}$ on the line $${na}${nb}$ of the diagram, at the same proportion as on the link.`, `ضع $${nx}$ على الخط $${na}${nb}$ في المخطط بنفس النسبة الموجودة على الـ link.`)
         : bi(`Build a small triangle $${na}${nb}${nx}$ on the line $${na}${nb}$ of the diagram, similar to the real plate.`, `ارسم مثلثًا صغيرًا $${na}${nb}${nx}$ على الخط $${na}${nb}$ في المخطط مشابهًا للـ link الحقيقية.`),
       straight ? bi('A rigid link appears in the diagram as a scaled copy of itself, so ratios stay the same.', 'الـ link الصلبة تظهر في المخطط كنسخة مصغرة منها، لذلك تبقى النسب نفسها.')
-        : bi(`The image is a turned and scaled copy, never a mirrored one. Going $${na}\\to${nb}\\to${nx}$ must turn the same way as on the link.`, `الصورة نسخة مُدارة ومصغّرة وليست معكوسة أبدًا. المرور $${na}\\to${nb}\\to${nx}$ يجب أن يدور بنفس اتجاه الـ link.`));
+        : bi(`The image is a turned and scaled copy, never a mirrored one. Going $${na}\\to ${nb}\\to ${nx}$ must turn the same way as on the link.`, `الصورة نسخة مُدارة ومصغّرة وليست معكوسة أبدًا. المرور $${na}\\to ${nb}\\to ${nx}$ يجب أن يدور بنفس اتجاه الـ link.`));
     const im = (p: string, q: string) => `\\overline{${p}${q}}`;
     if (straight) this.eq(`\\dfrac{${im(na, nx)}}{${im(na, nb)}} = \\dfrac{r_{${na}${nx}}}{r_{${na}${nb}}} = \\dfrac{${num(AX)}}{${num(AB)}} = ${num(AX / AB)}`);
     else {
       this.eq(`${im(na, nx)} = ${im(na, nb)}\\,\\dfrac{r_{${na}${nx}}}{r_{${na}${nb}}} = ${num(ab * sc.k)} \\times \\dfrac{${num(AX)}}{${num(AB)}} = ${num(AX * f * sc.k)}${uTex(sc.paper)}`);
       this.eq(`${im(nb, nx)} = ${im(na, nb)}\\,\\dfrac{r_{${nb}${nx}}}{r_{${na}${nb}}} = ${num(ab * sc.k)} \\times \\dfrac{${num(BX)}}{${num(AB)}} = ${num(BX * f * sc.k)}${uTex(sc.paper)}`);
     }
-    this.eq(`${this.t(k)} = \\dfrac{${num(len(x) * sc.k)}${uTex(sc.paper)}}{${num(sc.k)}}`, this.res(k));
+    this.eq(`${this.t(k)} = ${overK(`${num(len(x) * sc.k)}${uTex(sc.paper)}`, sc.k)}`, this.res(k));
     if (wrong) { this.el(id, { t: 'tri', pts: [a, b, x], c: 'img' }); this.el(id, { t: 'tri', pts: [a, b, wrong], c: 'aux', wrong: true, until: this.cur.i + 1 }); }
     this.tipPoint(id, o.x, x, 'img');
     if (straight && dist(x, a) > ab) this.el(id, { t: 'seg', a: b, b: x, c: 'img', dash: true });
@@ -446,7 +449,7 @@ export class Script {
     if (mm > 0) this.ask({ id: k, k, prompt: bi(`From the pole to $${nx}$ the ruler reads ${num(mm * sc.k)} ${sc.paper}. Find $${this.raw(k)}$.`, `من القطب إلى $${nx}$ قراءة المسطرة ${num(mm * sc.k)} ${sc.paper}. أوجد $${this.raw(k)}$.`), tex: this.raw(k), val: mm, unit: un, ang: ang(x),
       mist: sc.k === 1 ? [] : [{ val: mm * sc.k, msg: bi('That is the length on paper. Divide it by the scale.', 'هذا هو الطول على الورق. اقسمه على المقياس.') }],
       dirMist: this.dirMist(bi('Opposite sense. Absolute vectors start at the pole.', 'عكس الاتجاه. المتجهات المطلقة تبدأ من القطب.'), bi(`Draw it from the pole to $${nx}$.`, `ارسمه من القطب إلى $${nx}$.`)),
-      hint1: bi('An absolute vector always starts at the pole.', 'المتجه المطلق يبدأ دائمًا من القطب.'), hint2: `${this.raw(k)} = \\dfrac{\\text{length}}{${num(sc.k)}}` });
+      hint1: bi('An absolute vector always starts at the pole.', 'المتجه المطلق يبدأ دائمًا من القطب.'), hint2: `${this.raw(k)} = ${overK('\\text{length}', sc.k)}` });
   }
 
   /* ---------- Coriolis ---------- */
@@ -455,8 +458,8 @@ export class Script {
     const l = this.lk(o.link), w = this.om[o.link], vr = this.q.vrel.vec!, c = mul(perp(vr), 2 * w), rel = `${this.pn(o.num)}/${this.pn(o.den)}`, un = this.cfg.units.a;
     this.def('cor', `a^{c}_{${rel}}`, l.c); this.reg('cor', 'vec', c, un);
     const has = len(c) > 0;
-    this.boards.cor = { id: 'cor', kind: 'cor', title: bi('Coriolis direction', 'اتجاه Coriolis'), els: [] };
-    this.step('cor', ['mech', 'cor'], bi('Coriolis acceleration', 'تسارع Coriolis'),
+    if (has) this.boards.cor = { id: 'cor', kind: 'cor', title: bi('Coriolis direction', 'اتجاه Coriolis'), els: [] };
+    this.step('cor', ['mech', has ? 'cor' : 'vel'], bi('Coriolis acceleration', 'تسارع Coriolis'),
       has ? bi(`Compute $2\\,\\omega\\, v$. For the direction, take $${this.raw('vrel')}$ and rotate it 90° the way link ${o.link} turns.`, `احسب $2\\,\\omega\\, v$. لمعرفة الاتجاه خذ $${this.raw('vrel')}$ وأدره 90° بنفس اتجاه دوران الـ link ${o.link}.`)
         : bi(`Check if the slotted link rotates. Here $${l.wt} = 0$ or nothing slides, so there is no Coriolis part.`, `تحقق هل الـ link ذات المجرى تدور. هنا $${l.wt} = 0$ أو لا يوجد انزلاق، لذلك لا يوجد جزء Coriolis.`),
       has ? bi('A point sliding on a link that is turning is also swept sideways. That sideways part is perpendicular to the slot.', 'النقطة التي تنزلق على link تدور تُدفع أيضًا إلى الجانب. هذا الجزء الجانبي عمودي على المجرى.')
@@ -466,9 +469,9 @@ export class Script {
     this.onMech(o.num, vr, 'vrel'); if (has) this.onMech(o.num, c, 'cor');
     this.onMechSpin(o.link, this.cfg.fixed.find(f => l.name.includes(f)) ?? this.mid(o.link, o.num, o.den), w, 'w');
     const u = unit(vr);
-    this.el('cor', { t: 'line', p: Z, u, c: 'aux', lab: '\\text{slot}' });
-    this.el('cor', { t: 'vec', a: Z, b: u, lab: this.raw('vrel'), c: this.col('vrel'), k: 'vrel' });
     if (has) {
+      this.el('cor', { t: 'line', p: Z, u, c: 'aux', lab: '\\text{slot}' });
+      this.el('cor', { t: 'vec', a: Z, b: u, lab: this.raw('vrel'), c: this.col('vrel'), k: 'vrel' });
       this.el('cor', { t: 'vec', a: Z, b: unit(c), lab: this.raw('cor'), c: 'img', k: 'cor' });
       this.el('cor', { t: 'right', p: Z, u, v: c, c: 'aux' });
       this.el('cor', { t: 'spin', p: Z, s: Math.sign(w), lab: l.wt, c: l.c, r: 0.55, k: l.w });

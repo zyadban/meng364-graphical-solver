@@ -15,7 +15,7 @@ export const Tex = ({ t, block }: { t: string; block?: boolean }) => <span dir="
 /** text with $math$ inside, in the current language */
 export function Rich({ t }: { t: Bi }) {
   const { lang } = useUi(), s = t[lang];
-  return useMemo(() => <>{s.split('$').map((x, i) => i % 2 ? <Tex key={i} t={x} /> : x)}</>, [s]);
+  return useMemo(() => <>{s.split('$').map((x, i, all) => { /* a comma or full stop never starts a new line */ const p = (q: string) => /^[.,;:)?!؟،؛]+/.exec(q)?.[0] ?? ''; if (i % 2) { const c = p(all[i + 1] ?? ''); return c ? <span key={i} class="nb"><Tex t={x} />{c}</span> : <Tex key={i} t={x} />; } return i ? x.slice(p(x).length) : x; })}</>, [s]);
 }
 /** small arrow at the true angle */
 export const Dir = ({ a, size = 22 }: { a: number; size?: number }) => <svg class="dir" width={size} height={size} viewBox="-12 -12 24 24" aria-hidden="true"><g transform={`rotate(${-a})`}><path d="M-9.5 0H5" stroke="currentColor" stroke-width="2.6" /><path d="M10.5 0L2.5 4.6L4.4 0L2.5 -4.6Z" fill="currentColor" /></g></svg>;

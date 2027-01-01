@@ -66,7 +66,7 @@ export function TryIt({ sol, toSolution }: { sol: Solved; toSolution: (step: num
       <Track steps={steps} cur={i} go={s => { if (s <= max) { setEnd(false); setI(s); } }} done={s => s < max || (s === max && ready(s))} />
       <div class="card" ref={side}>
         {end ? <article class="one"><h2>{t('done')}</h2><p class="score"><span>{t('score')}</span><b dir="ltr">{first} / {all.length}</b></p><div class="row"><button class="main" onClick={() => toSolution(0)}>{t('seeSol')}</button><button onClick={() => { setAns({}); setI(0); setEnd(false); }}>{t('again')}</button></div></article>
-          : <article key={i} class="one"><h2><span class="no">{i + 1}</span><Rich t={st.title} /></h2>
+          : <article key={i} class="one"><h2><span class="no">{i + 1}</span><span><Rich t={st.title} /></span></h2>
             {!open && <p class="act"><Rich t={st.act} /></p>}
             {st.asks.map((a, n) => (n <= firstOpen || firstOpen < 0) && <AskCard key={id(i, a)} a={a} st={get(i, a)} auto={n === firstOpen} set={s => setAns({ ...ans, [id(i, a)]: s })} />)}
             {open && <div class="reveal"><StepBody st={st} /></div>}

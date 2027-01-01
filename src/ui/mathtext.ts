@@ -46,7 +46,8 @@ export function layout(s: string, size: number): Laid {
     }
     if (c === '{' || c === '}') { i++; continue; }
     if (c === ' ') { i++; continue; }
-    put(c === "'" ? '′' : c, /[A-Za-z]/.test(c) ? 'it' : 'rm'); if (c === ',') x += size * 0.16; i++;
+    if (c === "'") { const z = Math.max(size * 0.72, 9); runs.push({ x: x + 0.5, y: -size * 0.36, size: z, text: '′', font: 'rm' }); x += width('′', 'rm', z) + 0.5; i++; continue; }
+    put(c, /[A-Za-z]/.test(c) ? 'it' : 'rm'); if (c === ',') x += size * 0.16; i++;
   }
   return { w: x, up, down, runs };
 }
