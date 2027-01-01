@@ -1,5 +1,5 @@
 // Uses the tool with the keyboard only, with browser storage blocked: node tools/keys.mjs
-import puppeteer from 'puppeteer-core'; import { resolve } from 'node:path'; import { pathToFileURL } from 'node:url';
+import puppeteer from 'puppeteer-core'; import { resolve } from 'node:path'; import { pathToFileURL } from 'node:url'; import { readFileSync } from 'node:fs';
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 20000 }), nap = (ms = 60) => new Promise(r => setTimeout(r, ms)); let bad = 0;
 const ok = (what, yes, more = '') => { if (!yes) bad++; console.log(yes ? 'ok  ' : 'FAIL', what, more); };
 try {
@@ -9,7 +9,7 @@ try {
   const at = () => pg.evaluate(() => { const e = document.activeElement, s = getComputedStyle(e); return { tag: e.tagName, cls: e.className, txt: (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 30), ring: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0 || s.boxShadow !== 'none', inTour: !!e.closest('dialog') }; });
   const tabTo = async (test, max = 60) => { for (let i = 0; i < max; i++) { await pg.keyboard.press('Tab'); const a = await at(); if (test(a)) return a; } return null; };
   ok('the tour opens even when storage is blocked', await pg.evaluate(() => !!document.querySelector('dialog[open]')));
-  await pg.keyboard.press('Tab'); ok('focus stays inside the tour', (await at()).inTour); await pg.keyboard.press('Escape'); await nap(); ok('Escape closes the tour', await pg.evaluate(() => !document.querySelector('dialog[open]')));
+  let out = ''; for (let i = 0; i < 8; i++) { await pg.keyboard.press('Tab'); const a = await at(); if (!a.inTour && a.tag !== 'BODY') out += a.txt + ' '; } ok('Tab never reaches the page behind the tour', !out, out); await pg.keyboard.press('Escape'); await nap(); ok('Escape closes the tour', await pg.evaluate(() => !document.querySelector('dialog[open]')));
   const a = await tabTo(x => /prob/.test(x.cls)); ok('Tab reaches the problem menu, with a visible ring', a?.ring); await pg.keyboard.press('Enter'); await nap(); ok('Enter opens the menu', await pg.evaluate(() => !!document.querySelector('.sheet')));
   ok('Tab reaches 3.1 in the menu', !!await tabTo(x => x.txt.startsWith('3.1'), 40)); await pg.keyboard.press('Enter'); await nap(); ok('Enter picks the problem', await pg.evaluate(() => location.hash === '#3.1'), await pg.evaluate(() => location.hash));
   await pg.evaluate(() => document.activeElement?.blur()); await pg.keyboard.press('ArrowRight'); await pg.keyboard.press('ArrowRight'); await nap(); ok('arrow keys move through the steps', await pg.evaluate(() => document.querySelector('.count').textContent.startsWith('3 ')));
@@ -20,5 +20,9 @@ try {
   const q = await tabTo(x => x.txt === 'Quiz'); ok('Tab reaches Quiz', !!q); await pg.keyboard.press('Enter'); await nap(200); const o = await tabTo(x => /^[a]\)/.test(x.txt)); ok('Tab reaches option a)', !!o); await pg.keyboard.press('Space'); await nap(); await tabTo(x => x.txt === 'Check'); await pg.keyboard.press('Enter'); await nap(); ok('the quiz answer is checked', await pg.evaluate(() => !!document.querySelector('.explain')));
   const noname = await pg.evaluate(() => [...document.querySelectorAll('button,input,select,a')].filter(e => !(e.getAttribute('aria-label') || e.textContent.trim() || e.closest('label')?.textContent.trim())).length); ok('every control has a name', noname === 0, String(noname));
   ok('no errors on the page', !errs.length, errs.join('; '));
+  /* a course site may show the file in a locked frame: no storage, no links to the outside page */
+  const fr = await b.newPage(), e2 = []; fr.on('pageerror', e => e2.push(e.message)); await fr.setViewport({ width: 1100, height: 800 }); await fr.goto(pathToFileURL(resolve('dist/index.html')).href.replace('index.html', '')).catch(() => {});
+  await fr.setContent('<iframe sandbox="allow-scripts" style="width:1000px;height:700px"></iframe>'); const html = readFileSync('dist/index.html', 'utf8'); await fr.evaluate(h => { document.querySelector('iframe').srcdoc = h; }, html); await nap(1500);
+  const f = fr.frames().find(x => x !== fr.mainFrame()), st = f && await f.evaluate(async () => { const nap = m => new Promise(r => setTimeout(r, m)); document.querySelector('dialog .text:last-of-type, dialog .row .text')?.click(); await nap(50); const r = []; for (const i of [1, 2, 3, 0]) { document.querySelectorAll('[role=tab]')[i].click(); await nap(150); r.push(document.querySelectorAll('svg.scene').length); } return r; }); ok('all four modes draw inside a locked frame', !!st && st.every(n => n > 0), JSON.stringify(st)); ok('no errors in the locked frame', !e2.length, e2.join('; '));
 } finally { await b.close(); }
 process.exit(bad ? 1 : 0);

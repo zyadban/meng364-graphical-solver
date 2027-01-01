@@ -47,7 +47,7 @@ export function Report({ sol }: { sol: Solved }) {
         <figure><SceneSvg sc={mech.sc} step={0} title={t('mech')} mm={25.4 / 96} /><figcaption>{t('mech')}</figcaption></figure></section>
       <section class="keepall"><h2>{t('results')}</h2><Results sol={sol} /><p class="ver">{t('verified')}</p></section>
       <section class="rsteps"><h2>{t('steps')}</h2>{main.map(x => <div key={x.i} class="rstep"><h3><span class="no">{x.i + 1}</span><span><Rich t={x.title} /></span>{x.caseName && <em> (<Tex t={x.caseName} />)</em>}</h3><p><Rich t={x.act} /></p>{x.eqs.map((e, i) => <EqLine key={i} e={e} />)}{x.why && <p class="rwhy"><Rich t={x.why} /></p>}</div>)}</section>
-      {rest.length > 0 && <section class="rfigs"><h2>{t('diagrams')}</h2>{rest.map(f => <figure key={f.b.id} class={f.k ? 'full' : 'half'}><figcaption><b><Rich t={f.b.title} /></b>{caseOf(f.b.id) && <span>(<Tex t={caseOf(f.b.id)!} />)</span>}{f.k && <span class="scale">{t('onpage')}: <Tex t={scaleText(f.k, f.b.scale!.unit, 'mm')} /></span>}{f.k && <span>{t('square')}</span>}</figcaption><SceneSvg sc={f.sc} step={last} title={f.b.title.en} mm={25.4 / 96} /></figure>)}</section>}
+      {rest.length > 0 && <section class="rfigs"><h2>{t('diagrams')}</h2>{rest.map(f => <figure key={f.b.id} class={f.k ? 'full' : 'half'}><figcaption><b><Rich t={f.b.title} /></b>{caseOf(f.b.id) && <span>(<Tex t={caseOf(f.b.id)!} />)</span>}{f.k && <span class="scale">{t('onpage')}: <Tex t={scaleText(f.k, f.b.scale!.unit, 'mm')} /></span>}{f.k && <span>{t('square')}</span>}{f.b.id.endsWith('+') && <span>{t('zoomnote')}</span>}</figcaption><SceneSvg sc={f.sc} step={last} title={f.b.title.en} mm={25.4 / 96} /></figure>)}</section>}
       <footer>{t('credit')}</footer>
     </article>
   </div>;

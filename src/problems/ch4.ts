@@ -177,7 +177,7 @@ const p45: Problem = {
     s.prep({});
     s.concurrent({ link: 11, at: 'B', known: [{ k: PB }], f1: { k: F(5, 'B'), d: s.along('B', 'C') }, f2: { k: F(6, 'B'), d: s.along('A', 'B') }, title: bi('Free body of joint $B$', 'الجسم الحر للمفصل $B$'), act: bi('Treat the plate $ABC$ as three bars 3, 5 and 6. Start at $B$: one known load and two known directions.', 'اعتبر الصفيحة $ABC$ ثلاثة قضبان 3 و 5 و 6. ابدأ من $B$: حمل معلوم واتجاهان معلومان.'), why });
     flip(5, 'B', 'C'); flip(6, 'B', 'A');
-    s.pass({ keys: ['F5B', 'F5C'], note: bi('Bar 5 pushes $B$ and $C$ with equal and opposite forces.', 'القضيب 5 يؤثر على $B$ و $C$ بقوتين متساويتين ومتعاكستين.'), links: [12] });
+    s.pass({ keys: ['F5B', 'F5C'], note: bi('Bar 5 acts on $B$ and $C$ with equal and opposite forces.', 'القضيب 5 يؤثر على $B$ و $C$ بقوتين متساويتين ومتعاكستين.'), links: [12] });
     s.concurrent({ link: 12, at: 'C', known: [{ k: PC }, { k: 'F5C' }], f1: { k: F(4, 'C'), d: s.along('O4', 'C') }, f2: { k: F(3, 'C'), d: s.along('A', 'C') }, title: bi('Free body of joint $C$', 'الجسم الحر للمفصل $C$'), act: bi('At $C$ two forces are known now. Bars 3 and 4 give the two directions.', 'عند $C$ أصبحت قوتان معلومتين. القضيبان 3 و 4 يعطيان الاتجاهين.'), why: bi('Link 4 has forces only at $C$ and $O_4$, so it is a two-force member as well.', 'الـ link 4 عليها قوى عند $C$ و $O_4$ فقط، فهي أيضًا عنصر ذو قوتين.') });
     flip(3, 'C', 'A');
     s.sum({ link: 2, at: 'A', parts: ['F3A', 'F6A'], f: [3, 2] });
